@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediCore HMS — Hospital Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#07111f;--deep:#0c1c32;--panel:#0d2040;--card-bg:rgba(255,255,255,.04);
+  --teal:#00b4a6;--teal2:#00d4c4;--teal3:rgba(0,180,166,.14);
+  --gold:#e8c86d;--gold2:rgba(232,200,109,.13);
+  --white:#ffffff;--light:#ddeaf5;--muted:#7a97b4;--muted2:#4a6a88;
+  --danger:#e05c5c;--success:#3ecf8e;--warning:#f5a623;--info:#5ba4f5;
+  --border:rgba(255,255,255,.07);--border2:rgba(0,180,166,.22);
+  --sidebar-w:218px;
+  --ff-serif:'Playfair Display',serif;--ff-sans:'DM Sans',sans-serif;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--ff-sans);background:var(--navy);color:var(--light);display:flex;font-size:14px}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(0,180,166,.3);border-radius:99px}
+
+/* ── BG ── */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 55% at 18% 8%,rgba(0,180,166,.11) 0%,transparent 56%),
+             radial-gradient(ellipse 55% 45% at 82% 85%,rgba(232,200,109,.07) 0%,transparent 56%),
+             linear-gradient(155deg,#07111f 0%,#0b1d38 55%,#060f1a 100%)}
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,180,166,.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(0,180,166,.035) 1px,transparent 1px);
+  background-size:52px 52px;animation:gdrift 45s linear infinite}
+@keyframes gdrift{to{background-position:52px 52px}}
+
+/* ── SIDEBAR ── */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar-w);z-index:200;
+  background:rgba(7,14,28,.96);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;box-shadow:6px 0 40px rgba(0,0,0,.5)}
+.sb-brand{padding:22px 18px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.sb-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--teal) 0%,#007ac2 100%);
+  border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 6px 20px rgba(0,180,166,.35)}
+.sb-icon svg{width:22px;height:22px}
+.sb-name{font-family:var(--ff-serif);font-size:1.18rem;font-weight:700;color:var(--white);line-height:1.05}
+.sb-tag{font-size:.58rem;color:var(--teal2);letter-spacing:2.2px;text-transform:uppercase;margin-top:2px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px}
+.nav-section{font-size:.58rem;color:var(--muted2);text-transform:uppercase;letter-spacing:2px;
+  padding:14px 8px 5px;font-weight:700}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;
+  color:var(--muted);font-size:.81rem;font-weight:500;transition:all .2s;margin-bottom:1px;
+  border:1px solid transparent;position:relative;user-select:none}
+.ni:hover{background:var(--card-bg);color:var(--light);border-color:var(--border)}
+.ni.active{background:var(--teal3);color:var(--teal2);border-color:var(--border2)}
+.ni-ico{width:18px;height:18px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;opacity:.85}
+.ni.active .ni-ico{opacity:1}
+.ni-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:.58rem;padding:2px 7px;
+  border-radius:99px;font-weight:700;animation:pulse 2s ease-in-out infinite}
+.ni-dot{display:none;position:absolute;right:10px;width:5px;height:5px;border-radius:50%;background:var(--teal2)}
+.ni.active .ni-dot{display:block}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.sb-footer{padding:14px 14px;border-top:1px solid var(--border)}
+.sb-user{display:flex;align-items:center;gap:10px}
+.sb-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#005f94);
+  display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;color:#fff;flex-shrink:0}
+.sb-uname{font-size:.8rem;font-weight:600;color:var(--light)}
+.sb-urole{font-size:.64rem;color:var(--muted)}
+.sb-live{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:.62rem;color:var(--success)}
+.live-dot{width:7px;height:7px;background:var(--success);border-radius:50%;box-shadow:0 0 7px var(--success);animation:pulse 2s ease-in-out infinite}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;height:100vh;position:relative;z-index:1}
+.topbar{display:flex;align-items:center;gap:14px;padding:13px 26px;
+  background:rgba(7,14,28,.88);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);flex-shrink:0;z-index:50}
+#pageTitle{font-family:var(--ff-serif);font-size:1.22rem;font-weight:700;color:var(--white);flex:1}
+#pageTitle span{font-family:var(--ff-sans);font-size:.74rem;color:var(--muted);font-weight:400;margin-left:10px}
+.search-wrap{display:flex;align-items:center;gap:8px;background:var(--card-bg);border:1px solid var(--border);
+  border-radius:10px;padding:7px 14px;width:210px;transition:border-color .2s}
+.search-wrap:focus-within{border-color:var(--border2)}
+.search-wrap input{background:none;border:none;outline:none;color:var(--light);font-size:.79rem;font-family:var(--ff-sans);width:100%}
+.search-wrap input::placeholder{color:var(--muted2)}
+.tb-btn{width:34px;height:34px;border-radius:9px;background:var(--card-bg);border:1px solid var(--border);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all .2s;flex-shrink:0}
+.tb-btn:hover{border-color:var(--border2);color:var(--teal2)}
+.notif-wrap{position:relative}
+.notif-pip{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--danger);
+  border-radius:50%;border:2px solid var(--navy)}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;padding:22px 26px}
+
+/* ── PAGE ── */
+.page{display:none;animation:fadeUp .3s ease both}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+
+/* ── KPI ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:18px 18px 16px;
+  position:relative;overflow:hidden;transition:all .25s;cursor:default}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;background:var(--kc,var(--teal))}
+.kpi:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 16px 40px rgba(0,0,0,.28)}
+.kpi-ico{width:42px;height:42px;border-radius:12px;background:var(--kb,var(--teal3));
+  display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.kpi-ico svg{width:22px;height:22px;stroke:var(--kc,var(--teal2));fill:none;stroke-width:1.8}
+.kpi-val{font-family:var(--ff-serif);font-size:1.9rem;font-weight:700;color:var(--white);line-height:1}
+.kpi-lbl{font-size:.7rem;color:var(--muted);margin-top:5px;text-transform:uppercase;letter-spacing:1.2px}
+.kpi-delta{font-size:.7rem;margin-top:8px}
+.up{color:var(--success)}.dn{color:var(--danger)}
+
+/* ── PANELS ── */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.row3{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:20px}
+.panel{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 13px;
+  border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.ph-title{font-family:var(--ff-serif);font-size:.98rem;font-weight:700;color:var(--white)}
+.ph-sub{font-size:.71rem;color:var(--muted);margin-top:1px}
+.ph-actions{display:flex;gap:8px;align-items:center}
+
+/* ── BUTTONS ── */
+.btn{padding:7px 16px;border-radius:9px;font-size:.77rem;font-weight:600;cursor:pointer;font-family:var(--ff-sans);transition:all .2s;border:1px solid}
+.btn-p{background:linear-gradient(135deg,var(--teal),#009e91);border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(0,180,166,.28)}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,180,166,.38)}
+.btn-s{background:var(--teal3);border-color:var(--border2);color:var(--teal2)}
+.btn-s:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn-g{background:transparent;border-color:var(--border);color:var(--muted)}
+.btn-g:hover{border-color:var(--border2);color:var(--teal2)}
+.btn-d{background:rgba(224,92,92,.12);border-color:rgba(224,92,92,.28);color:var(--danger)}
+.btn-d:hover{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn-w{background:rgba(245,166,35,.12);border-color:rgba(245,166,35,.28);color:var(--warning)}
+
+/* ── TABLES ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{padding:10px 16px;font-size:.66rem;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--muted2);font-weight:700;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.032);transition:background .15s;cursor:default}
+tbody tr:hover{background:rgba(0,180,166,.038)}
+tbody td{padding:11px 16px;font-size:.81rem;color:var(--light);vertical-align:middle}
+.td-sm{color:var(--muted);font-size:.76rem}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:700;white-space:nowrap}
+.bg-green{background:rgba(62,207,142,.12);color:var(--success);border:1px solid rgba(62,207,142,.24)}
+.bg-red{background:rgba(224,92,92,.12);color:var(--danger);border:1px solid rgba(224,92,92,.24)}
+.bg-gold{background:rgba(232,200,109,.12);color:var(--gold);border:1px solid rgba(232,200,109,.24)}
+.bg-teal{background:var(--teal3);color:var(--teal2);border:1px solid var(--border2)}
+.bg-blue{background:rgba(91,164,245,.12);color:var(--info);border:1px solid rgba(91,164,245,.24)}
+.bg-grey{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--border)}
+.b-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+/* ── FORMS ── */
+.fg{display:grid;gap:13px;padding:18px}
+.fg-2{grid-template-columns:1fr 1fr}.fg-3{grid-template-columns:1fr 1fr 1fr}.fg-4{grid-template-columns:repeat(4,1fr)}
+.fgrp{display:flex;flex-direction:column;gap:5px}
+.fgrp label{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+.fgrp input,.fgrp select,.fgrp textarea{
+  background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;
+  padding:9px 13px;font-size:.82rem;color:var(--light);font-family:var(--ff-sans);outline:none;
+  transition:border-color .2s;width:100%}
+.fgrp input:focus,.fgrp select:focus,.fgrp textarea:focus{border-color:var(--teal)}
+.fgrp select option{background:#0c1c32;color:var(--light)}
+.fgrp textarea{resize:vertical;min-height:76px}
+.f-actions{display:flex;gap:10px;justify-content:flex-end;padding:0 18px 18px}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:4px;padding:14px 18px 0;border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0}
+.tab{padding:8px 18px;border-radius:10px 10px 0 0;font-size:.79rem;font-weight:600;cursor:pointer;
+  color:var(--muted);background:transparent;border:1px solid transparent;border-bottom:none;transition:all .2s;white-space:nowrap}
+.tab:hover{color:var(--light)}
+.tab.active{background:var(--teal3);color:var(--teal2);border-color:var(--border2);border-bottom-color:var(--teal3)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+
+/* ── CALENDAR ── */
+.cal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px}
+.cal-month{font-family:var(--ff-serif);font-size:1rem;color:var(--white)}
+.cal-nav{display:flex;gap:6px}
+.cal-nav button{width:28px;height:28px;border-radius:7px;background:var(--card-bg);border:1px solid var(--border);
+  cursor:pointer;color:var(--muted);font-size:.85rem;transition:all .2s}
+.cal-nav button:hover{border-color:var(--border2);color:var(--teal2)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:0 12px 14px}
+.cal-dow{text-align:center;font-size:.6rem;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;padding:4px 0}
+.cal-day{min-height:72px;background:rgba(255,255,255,.018);border:1px solid var(--border);border-radius:9px;
+  padding:5px;cursor:pointer;transition:all .2s}
+.cal-day:hover{border-color:var(--border2);background:var(--teal3)}
+.cal-day.today{border-color:var(--teal);background:rgba(0,180,166,.09)}
+.cal-day.empty{opacity:0;pointer-events:none}
+.cdn{font-size:.73rem;font-weight:600;color:var(--muted)}.cal-day.today .cdn{color:var(--teal2)}
+.ce{font-size:.57rem;background:var(--teal3);border:1px solid var(--border2);color:var(--teal2);
+  border-radius:3px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ce.urgent{background:rgba(224,92,92,.12);border-color:rgba(224,92,92,.28);color:var(--danger)}
+.ce.gold{background:var(--gold2);border-color:rgba(232,200,109,.28);color:var(--gold)}
+
+/* ── PROGRESS BARS ── */
+.pbar-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.pbar-row:last-child{border-bottom:none}
+.pbar-lbl{font-size:.79rem;color:var(--light);width:130px;flex-shrink:0}
+.pbar-track{flex:1;height:5px;background:rgba(255,255,255,.055);border-radius:99px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:99px;animation:barIn .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes barIn{from{width:0 !important}}
+.pbar-val{font-size:.73rem;color:var(--teal2);width:34px;text-align:right;flex-shrink:0}
+
+/* ── TIMELINE ── */
+.tl{padding:14px 18px}
+.tl-item{display:flex;gap:12px;padding-bottom:18px;position:relative}
+.tl-item:not(:last-child)::after{content:'';position:absolute;left:14px;top:30px;bottom:0;width:1px;background:var(--border)}
+.tl-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;z-index:1;background:var(--teal3);border:1.5px solid var(--border2)}
+.tl-dot svg{width:13px;height:13px;stroke:var(--teal2);fill:none;stroke-width:2}
+.tl-dot.r{background:rgba(224,92,92,.1);border-color:rgba(224,92,92,.3)}.tl-dot.r svg{stroke:var(--danger)}
+.tl-dot.g{background:var(--gold2);border-color:rgba(232,200,109,.3)}.tl-dot.g svg{stroke:var(--gold)}
+.tl-dot.b{background:rgba(91,164,245,.1);border-color:rgba(91,164,245,.3)}.tl-dot.b svg{stroke:var(--info)}
+.tl-title{font-size:.82rem;font-weight:600;color:var(--light)}
+.tl-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+.tl-time{font-size:.67rem;color:var(--muted2);margin-top:3px}
+
+/* ── DRUG CARDS ── */
+.drug-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 18px}
+.dc{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:14px;transition:all .2s;cursor:pointer}
+.dc:hover{border-color:var(--border2);background:rgba(0,180,166,.04)}
+.dc-name{font-weight:700;font-size:.84rem;color:var(--light)}
+.dc-cat{font-size:.68rem;color:var(--muted);margin-bottom:8px}
+.dc-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.dc-qty{font-size:.75rem;color:var(--muted2)}
+.dc-bar{height:4px;background:rgba(255,255,255,.05);border-radius:99px;overflow:hidden;margin-top:6px}
+.dc-fill{height:100%;border-radius:99px;animation:barIn .9s cubic-bezier(.22,1,.36,1) both}
+
+/* ── LAB RESULTS ── */
+.lr{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:10px;
+  border:1px solid var(--border);background:rgba(255,255,255,.02);margin-bottom:8px;transition:all .2s}
+.lr:hover{border-color:var(--border2)}
+.lr-name{flex:1;font-size:.82rem;font-weight:600;color:var(--light)}
+.lr-val{font-size:.9rem;font-weight:700;font-family:var(--ff-serif)}
+.lr-range{font-size:.7rem;color:var(--muted);margin-left:6px}
+.lr-val.ok{color:var(--success)}.lr-val.hi{color:var(--danger)}.lr-val.lo{color:var(--warning)}
+
+/* ── BILLING ── */
+.bill-line{display:flex;align-items:center;justify-content:space-between;padding:9px 0;
+  border-bottom:1px solid rgba(255,255,255,.038);font-size:.81rem}
+.bl-info{flex:1}.bl-name{color:var(--light);font-weight:500}
+.bl-qty{font-size:.72rem;color:var(--muted)}
+.bl-amt{font-weight:700;color:var(--white);font-family:var(--ff-serif)}
+.bill-total{display:flex;justify-content:space-between;align-items:center;padding:14px 0 0;border-top:1px solid var(--border2);margin-top:4px}
+.bt-lbl{font-size:.85rem;color:var(--muted);font-weight:600}.bt-amt{font-family:var(--ff-serif);font-size:1.4rem;color:var(--teal2);font-weight:700}
+
+/* ── MINI CHART ── */
+.chart-bars{display:flex;align-items:flex-end;gap:4px;height:56px;padding:0 18px 14px}
+.cb{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(to top,var(--teal),rgba(0,212,196,.35));
+  min-width:10px;transition:opacity .2s;cursor:pointer;animation:barIn .8s cubic-bezier(.22,1,.36,1) both}
+.cb:hover{opacity:.72}
+
+/* ── MODAL ── */
+.modal-bd{position:fixed;inset:0;z-index:500;background:rgba(4,10,20,.82);backdrop-filter:blur(10px);
+  display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bd.open{display:flex}
+.modal{background:var(--deep);border:1px solid var(--border);border-radius:20px;
+  width:100%;max-width:600px;max-height:90vh;overflow-y:auto;
+  animation:mIn .35s cubic-bezier(.22,1,.36,1) both}
+@keyframes mIn{from{opacity:0;transform:scale(.9) translateY(24px)}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--border)}
+.modal-title{font-family:var(--ff-serif);font-size:1.05rem;font-weight:700;color:var(--white)}
+.modal-close{width:30px;height:30px;border-radius:8px;background:none;border:none;cursor:pointer;
+  color:var(--muted);font-size:1.2rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.modal-close:hover{background:var(--card-bg);color:var(--light)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;z-index:999;
+  background:var(--deep);border:1px solid var(--border2);border-radius:14px;
+  padding:13px 18px;font-size:.81rem;color:var(--light);
+  box-shadow:0 20px 50px rgba(0,0,0,.55);display:flex;align-items:center;gap:10px;min-width:250px;
+  transform:translateY(120px);opacity:0;transition:all .4s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.toast.show{transform:none;opacity:1;pointer-events:auto}
+.toast-ico{width:28px;height:28px;border-radius:50%;background:var(--teal3);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.toast-ico svg{width:14px;height:14px;stroke:var(--teal2);fill:none;stroke-width:2.5}
+
+/* ── STATUS STRIP ── */
+.ss{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.ss-item{display:flex;align-items:center;gap:8px;background:var(--card-bg);border:1px solid var(--border);
+  border-radius:10px;padding:9px 14px;flex:1;min-width:120px}
+.ss-d{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ss-lbl{font-size:.75rem;color:var(--muted);flex:1}.ss-val{font-size:.87rem;font-weight:700;color:var(--white)}
+
+/* ── ACTIVITY ── */
+.act-row{display:flex;align-items:center;gap:12px;padding:9px 18px;border-bottom:1px solid rgba(255,255,255,.032)}
+.act-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.act-ico svg{width:15px;height:15px;stroke-width:2;fill:none;stroke:currentColor}
+.act-text{flex:1;font-size:.79rem;color:var(--light)}.act-text b{color:var(--teal2)}
+.act-time{font-size:.69rem;color:var(--muted2)}
+
+/* ── SCROLLABLE BOX ── */
+.scroll-box{overflow-y:auto;max-height:300px}
+
+/* ── DOCTOR CARD ── */
+.doc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 18px}
+.doc-card{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;padding:16px;
+  text-align:center;cursor:pointer;transition:all .22s}
+.doc-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.doc-av{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#005f94);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.1rem;font-weight:800;color:#fff;
+  box-shadow:0 4px 16px rgba(0,180,166,.3)}
+.doc-name{font-weight:700;font-size:.86rem;color:var(--light)}
+.doc-spec{font-size:.7rem;color:var(--muted);margin:3px 0 10px}
+.doc-stats{display:flex;justify-content:center;gap:14px;margin-top:8px}
+.ds-item{text-align:center}
+.ds-val{font-family:var(--ff-serif);font-size:.95rem;color:var(--teal2);font-weight:700}
+.ds-lbl{font-size:.6rem;color:var(--muted2);text-transform:uppercase;letter-spacing:1px}
+
+/* ── EMR RECORD ── */
+.emr-card{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;
+  padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .2s}
+.emr-card:hover{border-color:var(--border2);background:rgba(0,180,166,.035)}
+.emr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.emr-id{font-size:.68rem;color:var(--muted2);letter-spacing:1px}
+.emr-name{font-weight:700;font-size:.88rem;color:var(--white)}
+.emr-diag{font-size:.8rem;color:var(--muted);margin-top:3px}
+.emr-foot{display:flex;gap:8px;margin-top:10px;align-items:center}
+
+/* ── RESPONSIVE SCROLL ── */
+@media(max-width:1100px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .drug-grid,.doc-grid{grid-template-columns:repeat(2,1fr)}
+  .row2,.row3{grid-template-columns:1fr}
+  .fg-3,.fg-4{grid-template-columns:1fr 1fr}
+}
+
+/* ══════════════════════════════════════════
+   PUBLIC HOME PAGE STYLES — ENHANCED
+══════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+.hp-overlay{
+  position:fixed;inset:0;z-index:1000;
+  background:linear-gradient(135deg,#06101e 0%,#081828 50%,#051018 100%);
+  display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;
+  font-family:'Outfit',sans-serif;
+}
+.hp-overlay.hidden{display:none}
+
+/* Animated background particles */
+.hp-overlay::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 15%,rgba(0,180,166,.13) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 35% at 85% 75%,rgba(0,100,200,.1) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 30% at 60% 10%,rgba(232,200,109,.06) 0%,transparent 55%);
+  animation:hpBgPulse 8s ease-in-out infinite alternate;
+}
+@keyframes hpBgPulse{
+  0%{opacity:.6}
+  100%{opacity:1}
+}
+
+/* Grid overlay */
+.hp-overlay::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0,180,166,.028) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(0,180,166,.028) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+
+/* ── HP NAVBAR ── */
+.hp-nav{
+  display:flex;align-items:center;padding:0 52px;height:76px;
+  background:rgba(6,16,30,.9);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(0,180,166,.12);
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 30px rgba(0,0,0,.4);
+}
+.hp-logo{
+  display:flex;align-items:center;gap:12px;margin-right:auto;text-decoration:none;
+}
+.hp-logo-icon{
+  width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(135deg,#00b4a6,#0077cc);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(0,180,166,.4);flex-shrink:0;
+}
+.hp-logo-icon svg{width:22px;height:22px;stroke:white;fill:none;stroke-width:2}
+.hp-logo-text{font-family:'Cormorant Garamond',serif;font-size:1.55rem;font-weight:700;color:#fff;letter-spacing:.5px;line-height:1}
+.hp-logo-sub{font-size:.6rem;color:#00d4c4;letter-spacing:2.5px;text-transform:uppercase;margin-top:2px}
+.hp-links{display:flex;align-items:center;gap:32px}
+.hp-links a{
+  text-decoration:none;color:rgba(221,234,245,.65);
+  font-size:.85rem;font-weight:500;transition:all .2s;cursor:pointer;
+  letter-spacing:.3px;position:relative;padding-bottom:2px;
+}
+.hp-links a::after{
+  content:'';position:absolute;bottom:-2px;left:0;right:0;height:1px;
+  background:var(--teal2,#00d4c4);transform:scaleX(0);transition:transform .25s;
+}
+.hp-links a:hover{color:#fff}
+.hp-links a:hover::after{transform:scaleX(1)}
+.hp-links .active-link{color:#00d4c4}
+.hp-links .active-link::after{transform:scaleX(1)}
+.hp-logins{position:relative}
+.hp-logins-menu{
+  position:absolute;top:calc(100% + 12px);right:0;
+  background:rgba(8,24,40,.97);backdrop-filter:blur(20px);
+  border:1px solid rgba(0,180,166,.2);border-radius:14px;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+  min-width:190px;padding:8px 0;display:none;z-index:200
+}
+.hp-logins-menu.open{display:block}
+.hp-logins-menu a{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 18px;font-size:.83rem;color:rgba(221,234,245,.7);
+  text-decoration:none;transition:all .15s;cursor:pointer;font-weight:500;
+}
+.hp-logins-menu a:hover{background:rgba(0,180,166,.1);color:#00d4c4}
+.hp-logins-menu a span{font-size:.95rem}
+.hp-appt-btn{
+  background:linear-gradient(135deg,#00b4a6,#009e91);
+  color:#fff;border:none;padding:11px 24px;
+  border-radius:10px;font-size:.84rem;font-weight:700;cursor:pointer;
+  transition:all .2s;white-space:nowrap;margin-left:20px;
+  box-shadow:0 4px 20px rgba(0,180,166,.35);font-family:'Outfit',sans-serif;
+  letter-spacing:.3px;
+}
+.hp-appt-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,180,166,.5)}
+
+/* ── HERO SECTION ── */
+.hp-hero{position:relative;width:100%;min-height:92vh;overflow:hidden;display:flex;align-items:center}
+.hp-hero-bg{
+  position:absolute;inset:0;background-size:cover;background-position:center;
+  transition:opacity 1s ease;
+}
+.hp-hero-bg-1{
+  background-image:
+    linear-gradient(110deg,rgba(6,16,30,.92) 0%,rgba(6,16,30,.7) 50%,rgba(6,16,30,.3) 100%),
+    url('https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=1600&q=85');
+}
+.hp-hero-bg-2{
+  background-image:
+    linear-gradient(110deg,rgba(6,16,30,.92) 0%,rgba(6,16,30,.7) 50%,rgba(6,16,30,.3) 100%),
+    url('https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=1600&q=85');
+  opacity:0;
+}
+.hp-hero-bg-3{
+  background-image:
+    linear-gradient(110deg,rgba(6,16,30,.92) 0%,rgba(6,16,30,.7) 50%,rgba(6,16,30,.3) 100%),
+    url('https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=1600&q=85');
+  opacity:0;
+}
+.hp-hero-bg.active{opacity:1}
+.hp-hero-bg:not(.active){opacity:0}
+
+.hp-hero-content{
+  position:relative;z-index:5;padding:0 80px;max-width:700px;
+  animation:heroReveal .9s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes heroReveal{from{opacity:0;transform:translateY(32px)}}
+
+.hp-hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,180,166,.12);border:1px solid rgba(0,180,166,.28);
+  border-radius:99px;padding:6px 16px;margin-bottom:24px;
+  font-size:.73rem;font-weight:700;color:#00d4c4;
+  letter-spacing:1.8px;text-transform:uppercase;
+}
+.hp-hero-eyebrow .pulse-dot{
+  width:7px;height:7px;border-radius:50%;background:#00d4c4;
+  box-shadow:0 0 8px #00d4c4;animation:pulse 2s infinite;
+}
+.hp-hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:4rem;font-weight:700;color:#fff;line-height:1.1;
+  margin-bottom:20px;letter-spacing:-.5px;
+}
+.hp-hero-title em{
+  font-style:normal;
+  background:linear-gradient(90deg,#00d4c4,#4fa8f0);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hp-hero-sub{
+  font-size:1.05rem;color:rgba(221,234,245,.72);
+  line-height:1.75;margin-bottom:36px;font-weight:300;max-width:520px;
+}
+.hp-hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:52px}
+.hp-cta-primary{
+  background:linear-gradient(135deg,#00b4a6,#009e91);color:#fff;
+  border:none;padding:15px 32px;border-radius:12px;
+  font-size:.92rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;
+  box-shadow:0 6px 28px rgba(0,180,166,.45);transition:all .25s;letter-spacing:.3px;
+}
+.hp-cta-primary:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,180,166,.6)}
+.hp-cta-secondary{
+  background:rgba(255,255,255,.07);color:#fff;
+  border:1px solid rgba(255,255,255,.18);padding:15px 32px;
+  border-radius:12px;font-size:.92rem;font-weight:600;
+  cursor:pointer;font-family:'Outfit',sans-serif;
+  backdrop-filter:blur(8px);transition:all .25s;letter-spacing:.3px;
+}
+.hp-cta-secondary:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);transform:translateY(-2px)}
+
+.hp-hero-trust{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.hp-trust-item{display:flex;align-items:center;gap:9px}
+.hp-trust-ico{
+  width:36px;height:36px;border-radius:10px;
+  background:rgba(0,180,166,.12);border:1px solid rgba(0,180,166,.22);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;
+}
+.hp-trust-val{font-size:1.1rem;font-weight:700;color:#fff;font-family:'Cormorant Garamond',serif}
+.hp-trust-lbl{font-size:.68rem;color:rgba(221,234,245,.55);text-transform:uppercase;letter-spacing:1px}
+
+/* Carousel arrows */
+.hp-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:10;
+  width:48px;height:48px;border-radius:50%;
+  background:rgba(255,255,255,.08);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.2);color:#fff;font-size:1.1rem;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.hp-arrow:hover{background:rgba(0,180,166,.3);border-color:rgba(0,180,166,.5)}
+.hp-arrow-prev{left:24px}
+.hp-arrow-next{right:24px}
+/* Carousel dots */
+.hp-dots{
+  position:absolute;bottom:32px;left:80px;
+  display:flex;gap:10px;z-index:10
+}
+.hp-dot{
+  width:24px;height:3px;border-radius:2px;background:rgba(255,255,255,.3);
+  cursor:pointer;transition:all .3s
+}
+.hp-dot.active{background:#00d4c4;width:40px}
+
+/* scroll indicator */
+.hp-scroll-hint{
+  position:absolute;bottom:32px;right:80px;z-index:10;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:rgba(255,255,255,.35);font-size:.65rem;letter-spacing:1.5px;text-transform:uppercase;
+}
+.hp-scroll-hint .scroll-line{
+  width:1px;height:40px;background:linear-gradient(to bottom,rgba(0,212,196,.6),transparent);
+  animation:scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse{0%,100%{opacity:.4;transform:scaleY(.7)}50%{opacity:1;transform:scaleY(1)}}
+
+/* ── STATS BAR ── */
+.hp-statsbar{
+  position:relative;z-index:5;
+  background:rgba(8,24,40,.8);backdrop-filter:blur(16px);
+  border-top:1px solid rgba(0,180,166,.12);border-bottom:1px solid rgba(0,180,166,.12);
+  display:flex;align-items:stretch;
+}
+.hp-statsbar-item{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:14px;
+  padding:24px 20px;border-right:1px solid rgba(255,255,255,.06);
+  transition:background .2s;cursor:default;
+}
+.hp-statsbar-item:last-child{border-right:none}
+.hp-statsbar-item:hover{background:rgba(0,180,166,.05)}
+.hp-sb-ico{width:44px;height:44px;border-radius:13px;background:rgba(0,180,166,.1);border:1px solid rgba(0,180,166,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.3rem}
+.hp-sb-val{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;color:#fff;line-height:1}
+.hp-sb-lbl{font-size:.68rem;color:rgba(221,234,245,.5);text-transform:uppercase;letter-spacing:1.2px;margin-top:3px}
+
+/* ── SECTION BASE ── */
+.hp-section{padding:80px 80px;position:relative;z-index:5}
+.hp-section-alt{background:rgba(0,0,0,.25);border-top:1px solid rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.04)}
+.hp-section-label{
+  display:inline-flex;align-items:center;gap:8px;
+  color:#00d4c4;font-size:.7rem;font-weight:700;
+  letter-spacing:2.5px;text-transform:uppercase;margin-bottom:12px;
+}
+.hp-section-label::before{content:'';display:block;width:20px;height:1px;background:#00d4c4}
+.hp-section-title{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:700;color:#fff;margin-bottom:10px;line-height:1.15}
+.hp-section-sub{color:rgba(221,234,245,.55);font-size:.93rem;margin-bottom:50px;line-height:1.6;max-width:560px;font-weight:300}
+
+/* ── SERVICES ── */
+.hp-services-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.hp-service-card{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:18px;padding:30px 22px;
+  text-align:center;transition:all .3s;cursor:default;
+  position:relative;overflow:hidden;
+}
+.hp-service-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--sc,#00b4a6),transparent);
+  transform:scaleX(0);transform-origin:left;transition:transform .3s;
+}
+.hp-service-card:hover{
+  transform:translateY(-6px);border-color:rgba(0,180,166,.3);
+  background:rgba(0,180,166,.04);box-shadow:0 20px 50px rgba(0,0,0,.4);
+}
+.hp-service-card:hover::before{transform:scaleX(1)}
+.hp-service-ico{
+  width:68px;height:68px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(0,180,166,.15),rgba(0,180,166,.05));
+  border:1px solid rgba(0,180,166,.2);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 20px;
+  font-size:1.9rem;transition:transform .3s;
+}
+.hp-service-card:hover .hp-service-ico{transform:scale(1.1) rotate(-5deg)}
+.hp-service-title{font-weight:700;color:#ddeaf5;font-size:.93rem;margin-bottom:10px;font-family:'Cormorant Garamond',serif;font-size:1.05rem}
+.hp-service-desc{font-size:.8rem;color:rgba(221,234,245,.45);line-height:1.65;font-weight:300}
+
+/* ── ABOUT ── */
+.hp-about{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;padding:80px 80px}
+.hp-about-img{border-radius:24px;overflow:hidden;height:420px;position:relative;
+  box-shadow:0 30px 80px rgba(0,0,0,.5);}
+.hp-about-img img{width:100%;height:100%;object-fit:cover}
+.hp-about-img::before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background:linear-gradient(to top right,rgba(0,180,166,.2),transparent);
+  border-radius:24px;
+}
+.hp-about-badge{
+  position:absolute;bottom:24px;left:24px;z-index:2;
+  background:rgba(8,24,40,.92);backdrop-filter:blur(12px);
+  border:1px solid rgba(0,180,166,.25);border-radius:14px;
+  padding:14px 20px;box-shadow:0 8px 32px rgba(0,0,0,.3);
+  display:flex;align-items:center;gap:12px
+}
+.hp-about-badge-ico{font-size:1.5rem}
+.hp-about-badge-val{font-size:1.2rem;font-weight:700;color:#00d4c4;font-family:'Cormorant Garamond',serif}
+.hp-about-badge-lbl{font-size:.7rem;color:rgba(221,234,245,.55);text-transform:uppercase;letter-spacing:1px}
+.hp-about-text h2{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:700;color:#fff;margin-bottom:18px;line-height:1.2}
+.hp-about-text p{color:rgba(221,234,245,.6);line-height:1.8;margin-bottom:18px;font-size:.92rem;font-weight:300}
+.hp-stats-row{display:flex;gap:32px;margin-top:32px;padding-top:28px;border-top:1px solid rgba(255,255,255,.07)}
+.hp-stat{text-align:center}
+.hp-stat-val{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:#00d4c4}
+.hp-stat-lbl{font-size:.7rem;color:rgba(221,234,245,.45);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+
+/* ── GALLERY ── */
+.hp-gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.hp-gallery-item{
+  border-radius:16px;overflow:hidden;height:210px;
+  position:relative;cursor:pointer;
+  border:1px solid rgba(255,255,255,.06);
+}
+.hp-gallery-item img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.hp-gallery-item:hover img{transform:scale(1.08)}
+.hp-gallery-item-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,.65),transparent 55%);
+  opacity:0;transition:opacity .3s;display:flex;align-items:flex-end;padding:16px
+}
+.hp-gallery-item:hover .hp-gallery-item-overlay{opacity:1}
+.hp-gallery-caption{color:#fff;font-size:.82rem;font-weight:600}
+
+/* ── DOCTORS PREVIEW ── */
+.hp-doc-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.hp-doc-card{
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+  border-radius:18px;padding:26px 18px;text-align:center;transition:all .3s;
+}
+.hp-doc-card:hover{transform:translateY(-5px);border-color:rgba(0,180,166,.3);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.hp-doc-av{
+  width:72px;height:72px;border-radius:50%;margin:0 auto 14px;
+  background:linear-gradient(135deg,#00b4a6,#0077cc);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;color:#fff;
+  box-shadow:0 6px 20px rgba(0,180,166,.35);
+}
+.hp-doc-name{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:4px}
+.hp-doc-spec{font-size:.75rem;color:#00d4c4;font-weight:500;letter-spacing:.5px}
+.hp-doc-exp{font-size:.72rem;color:rgba(221,234,245,.4);margin-top:6px}
+
+/* ── CONTACT ── */
+.hp-contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.hp-contact-info h3{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:#fff;margin-bottom:24px}
+.hp-contact-item{display:flex;gap:16px;align-items:flex-start;margin-bottom:24px}
+.hp-contact-ico{
+  width:48px;height:48px;border-radius:14px;
+  background:rgba(0,180,166,.1);border:1px solid rgba(0,180,166,.2);
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;
+}
+.hp-contact-label{font-size:.72rem;color:rgba(221,234,245,.45);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px}
+.hp-contact-val{font-size:.9rem;font-weight:600;color:#ddeaf5}
+.hp-contact-form{
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);
+  border-radius:20px;padding:32px;
+}
+.hp-contact-form h3{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:22px}
+.hp-form-group{margin-bottom:18px}
+.hp-form-group label{display:block;font-size:.73rem;font-weight:600;color:rgba(221,234,245,.55);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.hp-form-group input,.hp-form-group select,.hp-form-group textarea{
+  width:100%;padding:12px 16px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;
+  font-size:.87rem;color:#ddeaf5;outline:none;font-family:'Outfit',sans-serif;
+  transition:border-color .2s;
+}
+.hp-form-group input:focus,.hp-form-group select:focus,.hp-form-group textarea:focus{border-color:#00b4a6;background:rgba(0,180,166,.04)}
+.hp-form-group select option{background:#081828;color:#ddeaf5}
+.hp-form-group input::placeholder,.hp-form-group textarea::placeholder{color:rgba(221,234,245,.3)}
+.hp-form-group textarea{resize:vertical;min-height:90px}
+.hp-submit-btn{
+  width:100%;background:linear-gradient(135deg,#00b4a6,#009e91);
+  color:#fff;border:none;padding:14px;
+  border-radius:11px;font-size:.91rem;font-weight:700;cursor:pointer;
+  font-family:'Outfit',sans-serif;transition:all .2s;margin-top:4px;
+  box-shadow:0 6px 24px rgba(0,180,166,.35);letter-spacing:.3px;
+}
+.hp-submit-btn:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(0,180,166,.5)}
+
+/* ── EMERGENCY BAR ── */
+.hp-emergency{
+  background:linear-gradient(135deg,rgba(224,92,92,.12),rgba(224,92,92,.05));
+  border:1px solid rgba(224,92,92,.25);
+  border-radius:16px;padding:20px 28px;
+  display:flex;align-items:center;gap:18px;margin-bottom:40px;
+}
+.hp-emg-ico{font-size:2rem;animation:pulse 1.5s ease-in-out infinite}
+.hp-emg-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:#fff}
+.hp-emg-sub{font-size:.82rem;color:rgba(221,234,245,.6);margin-top:2px}
+.hp-emg-num{margin-left:auto;font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;color:#e05c5c;letter-spacing:1px}
+
+/* ── HP FOOTER ── */
+.hp-footer{
+  background:rgba(4,10,20,.98);color:rgba(122,151,180,.7);
+  padding:28px 80px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:.8rem;border-top:1px solid rgba(255,255,255,.06);
+  position:relative;z-index:5;
+}
+.hp-footer-logo{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:#fff}
+.hp-footer-links{display:flex;gap:20px}
+.hp-footer-links a{color:rgba(122,151,180,.6);text-decoration:none;transition:color .2s;cursor:pointer;font-size:.78rem}
+.hp-footer-links a:hover{color:#00d4c4}
+
+/* ── APPOINTMENT MODAL ── */
+.hp-modal-bd{
+  position:fixed;inset:0;z-index:2000;
+  background:rgba(4,10,20,.85);backdrop-filter:blur(12px);
+  display:none;align-items:center;justify-content:center;padding:20px
+}
+.hp-modal-bd.open{display:flex}
+.hp-modal{
+  background:#0a1e34;border:1px solid rgba(0,180,166,.18);
+  border-radius:22px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+  animation:mIn .35s cubic-bezier(.22,1,.36,1) both;
+}
+.hp-modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:24px 28px;border-bottom:1px solid rgba(255,255,255,.07);
+}
+.hp-modal-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:#fff}
+.hp-modal-close{
+  width:32px;height:32px;border-radius:9px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  cursor:pointer;font-size:1rem;color:rgba(221,234,245,.6);
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.hp-modal-close:hover{background:rgba(224,92,92,.15);border-color:rgba(224,92,92,.3);color:#e05c5c}
+.hp-modal-body{padding:26px 28px}
+.hp-enter-btn{
+  display:inline-flex;align-items:center;gap:9px;
+  background:linear-gradient(135deg,#00b4a6,#009e91);color:#fff;
+  border:none;padding:12px 22px;border-radius:10px;font-size:.85rem;
+  font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;
+  transition:all .2s;box-shadow:0 4px 18px rgba(0,180,166,.35);
+}
+.hp-enter-btn:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(0,180,166,.5)}
+
+/* ── LOGIN MODAL (dark theme) ── */
+.lm-backdrop{
+  position:fixed;inset:0;z-index:3000;
+  background:rgba(4,10,20,.88);backdrop-filter:blur(14px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.lm-backdrop.open{display:flex}
+.lm-box{
+  background:linear-gradient(145deg,#0a1e34,#081828);
+  border:1px solid rgba(0,180,166,.2);border-radius:24px;
+  width:100%;max-width:420px;
+  box-shadow:0 40px 100px rgba(0,0,0,.65);
+  animation:mIn .35s cubic-bezier(.22,1,.36,1) both;overflow:hidden;
+}
+.lm-top{padding:32px 32px 24px;border-bottom:1px solid rgba(255,255,255,.06)}
+.lm-badge{
+  display:inline-block;background:rgba(0,180,166,.1);
+  border:1px solid rgba(0,180,166,.22);border-radius:99px;
+  padding:5px 14px;font-size:.72rem;font-weight:700;color:#00d4c4;
+  letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;
+}
+.lm-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:#fff;margin-bottom:6px}
+.lm-sub{font-size:.82rem;color:rgba(221,234,245,.5);line-height:1.5}
+.lm-body{padding:24px 32px 32px}
+.lm-chips{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.lm-chip{
+  padding:7px 16px;border-radius:99px;font-size:.76rem;font-weight:600;
+  border:1px solid rgba(255,255,255,.1);color:rgba(221,234,245,.5);
+  background:transparent;cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif;
+}
+.lm-chip.active{background:rgba(0,180,166,.15);border-color:rgba(0,180,166,.4);color:#00d4c4}
+.lm-field{margin-bottom:16px}
+.lm-field label{display:block;font-size:.7rem;font-weight:700;color:rgba(221,234,245,.45);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px}
+.lm-field input{
+  width:100%;padding:12px 16px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+  border-radius:11px;font-size:.88rem;color:#fff;
+  outline:none;font-family:'Outfit',sans-serif;transition:all .2s;
+}
+.lm-field input:focus{border-color:#00b4a6;background:rgba(0,180,166,.04)}
+.lm-field input::placeholder{color:rgba(221,234,245,.25)}
+.lm-err{
+  background:rgba(224,92,92,.1);border:1px solid rgba(224,92,92,.25);
+  border-radius:9px;padding:10px 14px;font-size:.8rem;color:#e05c5c;
+  margin-bottom:16px;display:none;
+}
+.lm-err.show{display:block}
+.lm-hint{
+  font-size:.73rem;color:rgba(221,234,245,.35);margin-bottom:20px;
+  padding:10px 14px;background:rgba(255,255,255,.02);border-radius:8px;
+  border-left:2px solid rgba(0,180,166,.3);
+}
+.lm-login-btn{
+  width:100%;background:linear-gradient(135deg,#00b4a6,#009e91);
+  color:#fff;border:none;padding:14px;border-radius:12px;
+  font-size:.92rem;font-weight:700;cursor:pointer;
+  font-family:'Outfit',sans-serif;transition:all .2s;
+  box-shadow:0 6px 24px rgba(0,180,166,.35);letter-spacing:.5px;
+}
+.lm-login-btn:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(0,180,166,.5)}
+.lm-footer-note{font-size:.72rem;color:rgba(221,234,245,.3);text-align:center;margin-top:16px}
+
+@media(max-width:900px){
+  .hp-services-grid,.hp-doc-strip{grid-template-columns:repeat(2,1fr)}
+  .hp-about,.hp-contact-grid{grid-template-columns:1fr}
+  .hp-gallery-grid{grid-template-columns:repeat(2,1fr)}
+  .hp-nav,.hp-section,.hp-about,.hp-footer{padding-left:24px;padding-right:24px}
+  .hp-hero-content{padding:0 32px}
+  .hp-hero-title{font-size:2.6rem}
+  .hp-dots{left:32px}
+  .hp-scroll-hint{right:32px}
+  .hp-statsbar{flex-wrap:wrap}
+  .hp-statsbar-item{flex:1 1 50%;border-bottom:1px solid rgba(255,255,255,.04)}
+}
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="bg-grid"></div>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+        <rect x="3" y="3" width="18" height="18" rx="3" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+      </svg>
+    </div>
+    <div><div class="sb-name">MediCore</div><div class="sb-tag">HMS Platform</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-section">Dashboard</div>
+    <div class="ni active" onclick="nav('overview',this)">
+      <svg class="ni-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Overview<div class="ni-dot"></div>
+    </div>
+    <div class="nav-section">Modules</div>
+    <div class="ni" onclick="nav('patients',this)">
+      <svg class="ni-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Patients
+    </div>
+    <div class="ni" onclick="nav('appointments',this)">
+      <svg class="ni-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Appointments<span class="ni-badge">5</span>
+    </div>
+    <div class="ni" onclick="nav('doctors',this)">
+      <svg class="ni-ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      Doctors
+    </div>
+    <div class="ni" onclick="nav('emr',this)">
+      <svg class="ni-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Medical Records
+    </div>
+    <div class="ni" onclick="nav('pharmacy',this)">
+      <svg class="ni-ico" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v11l-5 5h16l-5-5V3"/></svg>
+      Pharmacy
+    </div>
+    <div class="ni" onclick="nav('lab',this)">
+      <svg class="ni-ico" viewBox="0 0 24 24"><path d="M6 2v6l-2 2v10a2 2 0 002 2h12a2 2 0 002-2V10l-2-2V2"/><line x1="6" y1="8" x2="18" y2="8"/><line x1="12" y1="2" x2="12" y2="8"/></svg>
+      Laboratory
+    </div>
+    <div class="ni" onclick="nav('billing',this)">
+      <svg class="ni-ico" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Billing
+    </div>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-av">DA</div>
+      <div><div class="sb-uname">Dr. Arora</div><div class="sb-urole">Administrator</div></div>
+      <div class="sb-live"><div class="live-dot"></div>Live</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div id="pageTitle">Overview <span id="pageSub"></span></div>
+    <div class="search-wrap">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search patients, doctors…" id="gsearch" oninput="gsearchFn(this.value)"/>
+    </div>
+    <div class="tb-btn notif-wrap" title="Notifications" onclick="toast('3 new appointment requests received','info')">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <div class="notif-pip"></div>
+    </div>
+    <div class="tb-btn" title="Toggle Theme" onclick="toast('Theme preferences saved','success')">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </div>
+    <div style="font-size:.71rem;color:var(--muted2);white-space:nowrap" id="liveClock"></div>
+  </div>
+
+  <!-- ═══ CONTENT ═══ -->
+  <div class="content" id="mainContent">
+
+    <!-- ────────────────── OVERVIEW ────────────────── -->
+    <div class="page active" id="p-overview">
+      <div class="kpi-grid">
+        <div class="kpi" style="--kc:var(--teal2);--kb:var(--teal3)">
+          <div class="kpi-ico"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          <div class="kpi-val" id="kpi-patients">2,847</div>
+          <div class="kpi-lbl">Total Patients</div>
+          <div class="kpi-delta up">▲ 12.4% this month</div>
+        </div>
+        <div class="kpi" style="--kc:var(--gold);--kb:var(--gold2)">
+          <div class="kpi-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <div class="kpi-val" id="kpi-appt">148</div>
+          <div class="kpi-lbl">Today's Appointments</div>
+          <div class="kpi-delta up">▲ 8.1% vs yesterday</div>
+        </div>
+        <div class="kpi" style="--kc:var(--info);--kb:rgba(91,164,245,.12)">
+          <div class="kpi-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+          <div class="kpi-val">64</div>
+          <div class="kpi-lbl">Active Doctors</div>
+          <div class="kpi-delta up">▲ 3 new this week</div>
+        </div>
+        <div class="kpi" style="--kc:var(--success);--kb:rgba(62,207,142,.1)">
+          <div class="kpi-ico"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+          <div class="kpi-val">₹ 4.8M</div>
+          <div class="kpi-lbl">Monthly Revenue</div>
+          <div class="kpi-delta up">▲ 18.2% vs last month</div>
+        </div>
+      </div>
+
+      <!-- Status strip -->
+      <div class="ss">
+        <div class="ss-item"><div class="ss-d" style="background:var(--success)"></div><span class="ss-lbl">ICU Beds</span><span class="ss-val">14/20</span></div>
+        <div class="ss-item"><div class="ss-d" style="background:var(--warning)"></div><span class="ss-lbl">OPD Waiting</span><span class="ss-val">37</span></div>
+        <div class="ss-item"><div class="ss-d" style="background:var(--teal2)"></div><span class="ss-lbl">In Surgery</span><span class="ss-val">3</span></div>
+        <div class="ss-item"><div class="ss-d" style="background:var(--info)"></div><span class="ss-lbl">Lab Pending</span><span class="ss-val">22</span></div>
+        <div class="ss-item"><div class="ss-d" style="background:var(--danger)"></div><span class="ss-lbl">Critical Cases</span><span class="ss-val">8</span></div>
+        <div class="ss-item"><div class="ss-d" style="background:var(--gold)"></div><span class="ss-lbl">Pharmacy Low</span><span class="ss-val">6 items</span></div>
+      </div>
+
+      <div class="row3">
+        <!-- Weekly admissions chart -->
+        <div class="panel">
+          <div class="ph">
+            <div><div class="ph-title">Weekly Admissions</div><div class="ph-sub">Patient flow — last 7 days</div></div>
+            <span class="badge bg-teal"><span class="b-dot"></span>Live</span>
+          </div>
+          <div class="chart-bars" id="admChart"></div>
+          <div style="display:flex;justify-content:space-between;padding:0 18px 14px;font-size:.66rem;color:var(--muted2)">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+        </div>
+        <!-- Department load -->
+        <div class="panel">
+          <div class="ph"><div><div class="ph-title">Dept. Load</div><div class="ph-sub">Occupancy %</div></div></div>
+          <div style="padding:14px 18px">
+            <div class="pbar-row"><div class="pbar-lbl">Cardiology</div><div class="pbar-track"><div class="pbar-fill" style="width:87%;background:linear-gradient(90deg,var(--danger),#ff8c8c)"></div></div><div class="pbar-val">87%</div></div>
+            <div class="pbar-row"><div class="pbar-lbl">Orthopedics</div><div class="pbar-track"><div class="pbar-fill" style="width:72%;background:linear-gradient(90deg,var(--warning),#ffcc66)"></div></div><div class="pbar-val">72%</div></div>
+            <div class="pbar-row"><div class="pbar-lbl">Neurology</div><div class="pbar-track"><div class="pbar-fill" style="width:65%;background:linear-gradient(90deg,var(--teal),var(--teal2))"></div></div><div class="pbar-val">65%</div></div>
+            <div class="pbar-row"><div class="pbar-lbl">Pediatrics</div><div class="pbar-track"><div class="pbar-fill" style="width:58%;background:linear-gradient(90deg,var(--info),#90c8ff)"></div></div><div class="pbar-val">58%</div></div>
+            <div class="pbar-row"><div class="pbar-lbl">Oncology</div><div class="pbar-track"><div class="pbar-fill" style="width:44%;background:linear-gradient(90deg,var(--success),#80f0c0)"></div></div><div class="pbar-val">44%</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <!-- Recent activity -->
+        <div class="panel">
+          <div class="ph"><div><div class="ph-title">Recent Activity</div><div class="ph-sub">Live feed</div></div><span class="badge bg-green"><span class="b-dot"></span>Real-time</span></div>
+          <div id="activityFeed"></div>
+        </div>
+        <!-- Upcoming appointments -->
+        <div class="panel">
+          <div class="ph"><div><div class="ph-title">Upcoming Today</div><div class="ph-sub">Next 6 appointments</div></div><button class="btn btn-s" onclick="nav('appointments',document.querySelector('.ni:nth-child(3))'))">View All</button></div>
+          <div class="tl" id="upcomingTL"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────────────── PATIENTS ────────────────── -->
+    <div class="page" id="p-patients">
+      <div class="kpi-grid">
+        <div class="kpi" style="--kc:var(--teal2);--kb:var(--teal3)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="kpi-val">2,847</div><div class="kpi-lbl">Registered</div></div>
+        <div class="kpi" style="--kc:var(--success);--kb:rgba(62,207,142,.1)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="kpi-val">1,204</div><div class="kpi-lbl">Active</div></div>
+        <div class="kpi" style="--kc:var(--warning);--kb:rgba(245,166,35,.1)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="kpi-val">38</div><div class="kpi-lbl">Critical</div></div>
+        <div class="kpi" style="--kc:var(--info);--kb:rgba(91,164,245,.1)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></div><div class="kpi-val">89</div><div class="kpi-lbl">Discharged Today</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="ph">
+          <div><div class="ph-title">Patient Registry</div><div class="ph-sub">All registered patients</div></div>
+          <div class="ph-actions">
+            <input type="text" placeholder="Search patients…" style="background:var(--card-bg);border:1px solid var(--border);border-radius:9px;padding:7px 13px;font-size:.78rem;color:var(--light);font-family:var(--ff-sans);outline:none;width:180px" oninput="filterPatients(this.value)"/>
+            <button class="btn btn-p" onclick="openModal('addPatient')">+ New Patient</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table id="patientTable">
+            <thead><tr><th>ID</th><th>Patient Name</th><th>Age / Gender</th><th>Blood</th><th>Department</th><th>Doctor</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="patientTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────────────── APPOINTMENTS ────────────────── -->
+    <div class="page" id="p-appointments">
+      <div class="row2">
+        <div class="panel">
+          <div class="ph"><div><div class="ph-title">Appointment Calendar</div><div class="ph-sub" id="calMonthSub"></div></div>
+            <div class="cal-nav"><button onclick="changeMonth(-1)">‹</button><button onclick="changeMonth(1)">›</button></div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div><div class="ph-title">Schedule New</div><div class="ph-sub">Book an appointment</div></div></div>
+          <div class="fg fg-2">
+            <div class="fgrp"><label>Patient Name</label><input type="text" id="appt-patient" placeholder="Full name"/></div>
+            <div class="fgrp"><label>Patient ID</label><input type="text" id="appt-pid" placeholder="P-0000"/></div>
+            <div class="fgrp"><label>Doctor</label>
+              <select id="appt-doc"><option>Dr. Rajan Mehta — Cardiology</option><option>Dr. Priya Sharma — Neurology</option><option>Dr. Anil Verma — Orthopedics</option><option>Dr. Kavya Nair — Pediatrics</option><option>Dr. Suresh Rao — Oncology</option><option>Dr. Deepa Iyer — Gynecology</option></select>
+            </div>
+            <div class="fgrp"><label>Department</label>
+              <select id="appt-dept"><option>Cardiology</option><option>Neurology</option><option>Orthopedics</option><option>Pediatrics</option><option>Oncology</option><option>Gynecology</option><option>General Medicine</option><option>Emergency</option></select>
+            </div>
+            <div class="fgrp"><label>Date</label><input type="date" id="appt-date"/></div>
+            <div class="fgrp"><label>Time Slot</label>
+              <select id="appt-time"><option>09:00 AM</option><option>09:30 AM</option><option>10:00 AM</option><option>10:30 AM</option><option>11:00 AM</option><option>11:30 AM</option><option>02:00 PM</option><option>02:30 PM</option><option>03:00 PM</option><option>04:00 PM</option></select>
+            </div>
+            <div class="fgrp" style="grid-column:1/-1"><label>Reason / Notes</label><textarea placeholder="Brief description of visit…" id="appt-notes"></textarea></div>
+            <div class="fgrp"><label>Priority</label>
+              <select id="appt-priority"><option>Normal</option><option>Urgent</option><option>Emergency</option></select>
+            </div>
+            <div class="fgrp"><label>Type</label>
+              <select id="appt-type"><option>OPD Consultation</option><option>Follow-up</option><option>Procedure</option><option>Surgery Pre-op</option></select>
+            </div>
+          </div>
+          <div class="f-actions"><button class="btn btn-g" onclick="clearApptForm()">Clear</button><button class="btn btn-p" onclick="bookAppointment()">Book Appointment</button></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ph"><div><div class="ph-title">Today's Schedule</div><div class="ph-sub" id="apptTodaySub"></div></div>
+          <div class="ph-actions">
+            <span class="badge bg-green"><span class="b-dot"></span>Confirmed</span>
+            <span class="badge bg-gold"><span class="b-dot"></span>Pending</span>
+            <span class="badge bg-red"><span class="b-dot"></span>Cancelled</span>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Dept</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead><tbody id="apptTbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ────────────────── DOCTORS ────────────────── -->
+    <div class="page" id="p-doctors">
+      <div class="kpi-grid">
+        <div class="kpi" style="--kc:var(--info);--kb:rgba(91,164,245,.1)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="kpi-val">64</div><div class="kpi-lbl">Total Doctors</div></div>
+        <div class="kpi" style="--kc:var(--success);--kb:rgba(62,207,142,.1)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="kpi-val">52</div><div class="kpi-lbl">On Duty</div></div>
+        <div class="kpi" style="--kc:var(--warning);--kb:rgba(245,166,35,.1)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="kpi-val">8</div><div class="kpi-lbl">On Leave</div></div>
+        <div class="kpi" style="--kc:var(--gold);--kb:var(--gold2)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><div class="kpi-val">4.8</div><div class="kpi-lbl">Avg. Rating</div></div>
+      </div>
+
+      <div class="panel" style="margin-bottom:20px">
+        <div class="ph">
+          <div><div class="ph-title">Medical Staff</div><div class="ph-sub">All consultants & specialists</div></div>
+          <div class="ph-actions">
+            <select style="background:var(--card-bg);border:1px solid var(--border);border-radius:9px;padding:7px 13px;font-size:.77rem;color:var(--muted);font-family:var(--ff-sans);outline:none" onchange="filterDoctors(this.value)">
+              <option value="">All Departments</option><option>Cardiology</option><option>Neurology</option><option>Orthopedics</option><option>Pediatrics</option><option>Oncology</option><option>Gynecology</option>
+            </select>
+            <button class="btn btn-p" onclick="openModal('addDoctor')">+ Add Doctor</button>
+          </div>
+        </div>
+        <div class="doc-grid" id="docGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="ph"><div><div class="ph-title">Doctor Schedule</div><div class="ph-sub">Weekly availability</div></div></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Doctor</th><th>Specialty</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Status</th></tr></thead>
+        <tbody id="docSchedule"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ────────────────── EMR ────────────────── -->
+    <div class="page" id="p-emr">
+      <div class="row3">
+        <div class="panel">
+          <div class="ph">
+            <div><div class="ph-title">Electronic Medical Records</div><div class="ph-sub">Patient health history</div></div>
+            <div class="ph-actions">
+              <input type="text" placeholder="Search records…" style="background:var(--card-bg);border:1px solid var(--border);border-radius:9px;padding:7px 13px;font-size:.78rem;color:var(--light);font-family:var(--ff-sans);outline:none;width:170px"/>
+              <button class="btn btn-p" onclick="openModal('newEMR')">+ New Record</button>
+            </div>
+          </div>
+          <div style="padding:14px 18px" id="emrList"></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div><div class="ph-title">Record Details</div><div class="ph-sub" id="emrDetailSub">Select a record</div></div></div>
+          <div id="emrDetail" style="padding:16px 18px">
+            <div style="text-align:center;padding:40px 0;color:var(--muted2);font-size:.85rem">
+              <svg width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 12px;display:block;opacity:.4"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Click a record to view details
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────────────── PHARMACY ────────────────── -->
+    <div class="page" id="p-pharmacy">
+      <div class="kpi-grid">
+        <div class="kpi" style="--kc:var(--teal2);--kb:var(--teal3)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v11l-5 5h16l-5-5V3"/></svg></div><div class="kpi-val">1,240</div><div class="kpi-lbl">Total Items</div></div>
+        <div class="kpi" style="--kc:var(--danger);--kb:rgba(224,92,92,.1)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="kpi-val">6</div><div class="kpi-lbl">Low Stock</div></div>
+        <div class="kpi" style="--kc:var(--warning);--kb:rgba(245,166,35,.1)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="kpi-val">14</div><div class="kpi-lbl">Expiring Soon</div></div>
+        <div class="kpi" style="--kc:var(--success);--kb:rgba(62,207,142,.1)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="kpi-val">342</div><div class="kpi-lbl">Dispensed Today</div></div>
+      </div>
+
+      <div class="panel" style="margin-bottom:20px">
+        <div class="ph">
+          <div><div class="ph-title">Inventory</div><div class="ph-sub">Medicines & supplies</div></div>
+          <div class="ph-actions">
+            <select style="background:var(--card-bg);border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-size:.77rem;color:var(--muted);font-family:var(--ff-sans);outline:none" onchange="filterDrugs(this.value)">
+              <option value="">All Categories</option><option>Analgesics</option><option>Antibiotics</option><option>Cardiovascular</option><option>Neurological</option><option>Vitamins</option>
+            </select>
+            <button class="btn btn-p" onclick="openModal('addDrug')">+ Add Item</button>
+          </div>
+        </div>
+        <div class="drug-grid" id="drugGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="ph"><div><div class="ph-title">Dispense Medication</div><div class="ph-sub">Issue prescription</div></div></div>
+        <div class="fg fg-3">
+          <div class="fgrp"><label>Patient ID</label><input type="text" placeholder="P-0000"/></div>
+          <div class="fgrp"><label>Patient Name</label><input type="text" placeholder="Auto-fill from ID…"/></div>
+          <div class="fgrp"><label>Prescription #</label><input type="text" placeholder="RX-00000"/></div>
+          <div class="fgrp"><label>Medicine</label><select><option>Amoxicillin 500mg</option><option>Metformin 1000mg</option><option>Atorvastatin 40mg</option><option>Paracetamol 500mg</option><option>Omeprazole 20mg</option></select></div>
+          <div class="fgrp"><label>Quantity</label><input type="number" placeholder="0" min="1"/></div>
+          <div class="fgrp"><label>Dosage / Frequency</label><input type="text" placeholder="e.g. 1 tab × 3/day"/></div>
+        </div>
+        <div class="f-actions"><button class="btn btn-p" onclick="toast('Medication dispensed successfully','success')">Dispense</button></div>
+      </div>
+    </div>
+
+    <!-- ────────────────── LABORATORY ────────────────── -->
+    <div class="page" id="p-lab">
+      <div class="row2">
+        <div class="panel">
+          <div class="ph">
+            <div><div class="ph-title">Request Lab Test</div><div class="ph-sub">New investigation order</div></div>
+          </div>
+          <div class="fg fg-2">
+            <div class="fgrp"><label>Patient ID</label><input type="text" id="lab-pid" placeholder="P-0000"/></div>
+            <div class="fgrp"><label>Patient Name</label><input type="text" id="lab-name" placeholder="Full name"/></div>
+            <div class="fgrp"><label>Test Category</label>
+              <select id="lab-cat" onchange="updateLabTests(this.value)">
+                <option value="">-- Select --</option>
+                <option value="blood">Blood Tests</option>
+                <option value="urine">Urine Tests</option>
+                <option value="imaging">Imaging</option>
+                <option value="micro">Microbiology</option>
+                <option value="cardiac">Cardiac Tests</option>
+              </select>
+            </div>
+            <div class="fgrp"><label>Specific Test</label>
+              <select id="lab-test"><option>-- Choose category first --</option></select>
+            </div>
+            <div class="fgrp"><label>Priority</label>
+              <select id="lab-priority"><option>Routine</option><option>Urgent</option><option>STAT</option></select>
+            </div>
+            <div class="fgrp"><label>Ordered By</label>
+              <select><option>Dr. Rajan Mehta</option><option>Dr. Priya Sharma</option><option>Dr. Anil Verma</option></select>
+            </div>
+            <div class="fgrp" style="grid-column:1/-1"><label>Clinical Notes</label><textarea placeholder="Relevant history, symptoms…" id="lab-notes"></textarea></div>
+          </div>
+          <div class="f-actions"><button class="btn btn-p" onclick="submitLabOrder()">Submit Order</button></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div><div class="ph-title">Pending Tests</div><div class="ph-sub">Awaiting results</div></div><span class="badge bg-gold"><span class="b-dot"></span>22 pending</span></div>
+          <div class="tbl-wrap scroll-box"><table><thead><tr><th>Order #</th><th>Patient</th><th>Test</th><th>Priority</th><th>Status</th></tr></thead><tbody id="labPending"></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ph"><div><div class="ph-title">Lab Results</div><div class="ph-sub">Recent completed reports</div></div>
+          <div class="ph-actions">
+            <select style="background:var(--card-bg);border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-size:.77rem;color:var(--muted);font-family:var(--ff-sans);outline:none" id="labPatSelect" onchange="showLabResults(this.value)">
+              <option value="">Select Patient</option>
+              <option value="p001">P-0042 — Ramesh Kumar</option>
+              <option value="p002">P-0077 — Anita Desai</option>
+              <option value="p003">P-0118 — Mohan Lal</option>
+            </select>
+            <button class="btn btn-s" onclick="toast('Report downloaded as PDF','success')">⬇ Download PDF</button>
+          </div>
+        </div>
+        <div style="padding:16px 18px" id="labResultsArea">
+          <div style="text-align:center;padding:32px 0;color:var(--muted2);font-size:.85rem">Select a patient to view lab results</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────────────── BILLING ────────────────── -->
+    <div class="page" id="p-billing">
+      <div class="kpi-grid">
+        <div class="kpi" style="--kc:var(--success);--kb:rgba(62,207,142,.1)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="kpi-val">₹ 4.8M</div><div class="kpi-lbl">Collected (Month)</div></div>
+        <div class="kpi" style="--kc:var(--warning);--kb:rgba(245,166,35,.1)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="kpi-val">₹ 680K</div><div class="kpi-lbl">Pending</div></div>
+        <div class="kpi" style="--kc:var(--danger);--kb:rgba(224,92,92,.1)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div class="kpi-val">47</div><div class="kpi-lbl">Overdue Bills</div></div>
+        <div class="kpi" style="--kc:var(--teal2);--kb:var(--teal3)"><div class="kpi-ico"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div><div class="kpi-val">312</div><div class="kpi-lbl">Invoices Today</div></div>
+      </div>
+
+      <div class="row2">
+        <!-- Bill Generator -->
+        <div class="panel">
+          <div class="ph"><div><div class="ph-title">Generate Bill</div><div class="ph-sub">Automated invoice creation</div></div></div>
+          <div class="fg fg-2">
+            <div class="fgrp"><label>Patient ID</label><input type="text" id="bill-pid" placeholder="P-0000"/></div>
+            <div class="fgrp"><label>Patient Name</label><input type="text" id="bill-name" placeholder="Full name"/></div>
+            <div class="fgrp"><label>Visit Type</label><select id="bill-type" onchange="updateBillItems(this.value)"><option value="opd">OPD Consultation</option><option value="ipd">IPD Admission</option><option value="surgery">Surgical Procedure</option><option value="lab">Laboratory Only</option></select></div>
+            <div class="fgrp"><label>Insurance</label><select id="bill-ins"><option>None / Self-Pay</option><option>Star Health</option><option>HDFC Ergo</option><option>Bajaj Allianz</option><option>CGHS</option><option>ESI</option></select></div>
+          </div>
+          <div style="padding:0 18px 14px">
+            <div style="font-size:.68rem;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:700">Bill Items</div>
+            <div id="billItems"></div>
+            <div class="bill-total"><span class="bt-lbl">Total Amount</span><span class="bt-amt" id="billTotal">₹ 0</span></div>
+          </div>
+          <div class="f-actions">
+            <button class="btn btn-g" onclick="updateBillItems(document.getElementById('bill-type').value)">Recalculate</button>
+            <button class="btn btn-s" onclick="toast('Bill saved as draft','info')">Save Draft</button>
+            <button class="btn btn-p" onclick="toast('Invoice generated & sent to patient','success')">Generate Invoice</button>
+          </div>
+        </div>
+
+        <!-- Recent invoices -->
+        <div class="panel">
+          <div class="ph"><div><div class="ph-title">Recent Invoices</div><div class="ph-sub">Latest 10 bills</div></div>
+            <button class="btn btn-s" onclick="toast('All invoices exported','success')">Export CSV</button>
+          </div>
+          <div class="tbl-wrap scroll-box"><table><thead><tr><th>Invoice #</th><th>Patient</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="invoiceTbody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- ═══ MODALS ═══ -->
+<div class="modal-bd" id="modal-addPatient">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">Register New Patient</div><button class="modal-close" onclick="closeModal('addPatient')">✕</button></div>
+    <div class="fg fg-2">
+      <div class="fgrp"><label>First Name</label><input type="text" id="np-fname" placeholder="First name"/></div>
+      <div class="fgrp"><label>Last Name</label><input type="text" id="np-lname" placeholder="Last name"/></div>
+      <div class="fgrp"><label>Date of Birth</label><input type="date" id="np-dob"/></div>
+      <div class="fgrp"><label>Gender</label><select id="np-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="fgrp"><label>Blood Group</label><select id="np-blood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+      <div class="fgrp"><label>Phone</label><input type="tel" id="np-phone" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="fgrp" style="grid-column:1/-1"><label>Address</label><input type="text" id="np-addr" placeholder="Full address"/></div>
+      <div class="fgrp"><label>Department</label><select id="np-dept"><option>Cardiology</option><option>Neurology</option><option>Orthopedics</option><option>Pediatrics</option><option>General Medicine</option><option>Emergency</option></select></div>
+      <div class="fgrp"><label>Assigned Doctor</label><select id="np-doc"><option>Dr. Rajan Mehta</option><option>Dr. Priya Sharma</option><option>Dr. Anil Verma</option><option>Dr. Kavya Nair</option></select></div>
+      <div class="fgrp"><label>Emergency Contact</label><input type="text" id="np-ec" placeholder="Name & number"/></div>
+      <div class="fgrp"><label>Insurance</label><input type="text" id="np-ins" placeholder="Policy number (if any)"/></div>
+      <div class="fgrp" style="grid-column:1/-1"><label>Medical History</label><textarea id="np-hist" placeholder="Known conditions, allergies, previous surgeries…"></textarea></div>
+    </div>
+    <div class="f-actions"><button class="btn btn-g" onclick="closeModal('addPatient')">Cancel</button><button class="btn btn-p" onclick="addPatient()">Register Patient</button></div>
+  </div>
+</div>
+
+<div class="modal-bd" id="modal-addDoctor">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">Add New Doctor</div><button class="modal-close" onclick="closeModal('addDoctor')">✕</button></div>
+    <div class="fg fg-2">
+      <div class="fgrp"><label>Full Name</label><input type="text" id="nd-name" placeholder="Dr. Full Name"/></div>
+      <div class="fgrp"><label>Specialization</label><select id="nd-spec"><option>Cardiology</option><option>Neurology</option><option>Orthopedics</option><option>Pediatrics</option><option>Oncology</option><option>Gynecology</option><option>General Medicine</option></select></div>
+      <div class="fgrp"><label>Qualification</label><input type="text" id="nd-qual" placeholder="MBBS, MD, etc."/></div>
+      <div class="fgrp"><label>Experience (years)</label><input type="number" id="nd-exp" placeholder="0" min="0"/></div>
+      <div class="fgrp"><label>Phone</label><input type="tel" id="nd-phone" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="fgrp"><label>Email</label><input type="email" id="nd-email" placeholder="doctor@medicore.in"/></div>
+    </div>
+    <div class="f-actions"><button class="btn btn-g" onclick="closeModal('addDoctor')">Cancel</button><button class="btn btn-p" onclick="addDoctor()">Add Doctor</button></div>
+  </div>
+</div>
+
+<div class="modal-bd" id="modal-newEMR">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">New Medical Record</div><button class="modal-close" onclick="closeModal('newEMR')">✕</button></div>
+    <div class="fg fg-2">
+      <div class="fgrp"><label>Patient ID</label><input type="text" placeholder="P-0000"/></div>
+      <div class="fgrp"><label>Visit Date</label><input type="date"/></div>
+      <div class="fgrp" style="grid-column:1/-1"><label>Chief Complaint</label><input type="text" placeholder="Primary reason for visit"/></div>
+      <div class="fgrp" style="grid-column:1/-1"><label>Diagnosis</label><textarea placeholder="ICD-10 code + description…"></textarea></div>
+      <div class="fgrp" style="grid-column:1/-1"><label>Treatment Plan</label><textarea placeholder="Medications, procedures, referrals…"></textarea></div>
+      <div class="fgrp"><label>Follow-up Date</label><input type="date"/></div>
+      <div class="fgrp"><label>Attending Doctor</label><select><option>Dr. Rajan Mehta</option><option>Dr. Priya Sharma</option><option>Dr. Anil Verma</option></select></div>
+    </div>
+    <div class="f-actions"><button class="btn btn-g" onclick="closeModal('newEMR')">Cancel</button><button class="btn btn-p" onclick="saveEMR()">Save Record</button></div>
+  </div>
+</div>
+
+<div class="modal-bd" id="modal-addDrug">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">Add Pharmacy Item</div><button class="modal-close" onclick="closeModal('addDrug')">✕</button></div>
+    <div class="fg fg-2">
+      <div class="fgrp"><label>Medicine Name</label><input type="text" placeholder="Generic name"/></div>
+      <div class="fgrp"><label>Brand Name</label><input type="text" placeholder="Brand name"/></div>
+      <div class="fgrp"><label>Category</label><select><option>Analgesics</option><option>Antibiotics</option><option>Cardiovascular</option><option>Neurological</option><option>Vitamins</option></select></div>
+      <div class="fgrp"><label>Strength / Form</label><input type="text" placeholder="e.g. 500mg Tablet"/></div>
+      <div class="fgrp"><label>Current Stock (units)</label><input type="number" placeholder="0" min="0"/></div>
+      <div class="fgrp"><label>Reorder Level</label><input type="number" placeholder="50" min="0"/></div>
+      <div class="fgrp"><label>Unit Price (₹)</label><input type="number" placeholder="0.00" step="0.01"/></div>
+      <div class="fgrp"><label>Expiry Date</label><input type="date"/></div>
+    </div>
+    <div class="f-actions"><button class="btn btn-g" onclick="closeModal('addDrug')">Cancel</button><button class="btn btn-p" onclick="addDrug()">Add to Inventory</button></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toastEl">
+  <div class="toast-ico" id="toastIco"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+  <span id="toastMsg">Action completed</span>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+const patients = [
+  {id:'P-0042',name:'Ramesh Kumar',age:54,gender:'M',blood:'B+',dept:'Cardiology',doctor:'Dr. Rajan Mehta',status:'Admitted'},
+  {id:'P-0077',name:'Anita Desai',age:38,gender:'F',blood:'O+',dept:'Neurology',doctor:'Dr. Priya Sharma',status:'OPD'},
+  {id:'P-0118',name:'Mohan Lal',age:67,gender:'M',blood:'A+',dept:'Orthopedics',doctor:'Dr. Anil Verma',status:'Post-Op'},
+  {id:'P-0154',name:'Sunita Patel',age:29,gender:'F',blood:'AB+',dept:'Gynecology',doctor:'Dr. Deepa Iyer',status:'Admitted'},
+  {id:'P-0201',name:'Vikram Singh',age:45,gender:'M',blood:'O-',dept:'Oncology',doctor:'Dr. Suresh Rao',status:'Critical'},
+  {id:'P-0239',name:'Kavitha Nair',age:33,gender:'F',blood:'B-',dept:'General Medicine',doctor:'Dr. Rajan Mehta',status:'Discharged'},
+  {id:'P-0274',name:'Arjun Reddy',age:12,gender:'M',blood:'A-',dept:'Pediatrics',doctor:'Dr. Kavya Nair',status:'OPD'},
+  {id:'P-0312',name:'Meena Sharma',age:61,gender:'F',blood:'O+',dept:'Cardiology',doctor:'Dr. Rajan Mehta',status:'Critical'},
+  {id:'P-0388',name:'Deepak Joshi',age:42,gender:'M',blood:'B+',dept:'Neurology',doctor:'Dr. Priya Sharma',status:'OPD'},
+  {id:'P-0421',name:'Pooja Gupta',age:25,gender:'F',blood:'A+',dept:'Gynecology',doctor:'Dr. Deepa Iyer',status:'Admitted'},
+];
+
+const doctors = [
+  {name:'Dr. Rajan Mehta',spec:'Cardiology',qual:'MBBS, MD, DM',exp:18,patients:142,rating:4.9,status:'On Duty',initials:'RM'},
+  {name:'Dr. Priya Sharma',spec:'Neurology',qual:'MBBS, MD, DM',exp:14,patients:98,rating:4.8,status:'On Duty',initials:'PS'},
+  {name:'Dr. Anil Verma',spec:'Orthopedics',qual:'MBBS, MS, MCh',exp:22,patients:116,rating:4.7,status:'On Duty',initials:'AV'},
+  {name:'Dr. Kavya Nair',spec:'Pediatrics',qual:'MBBS, MD',exp:10,patients:204,rating:4.9,status:'On Duty',initials:'KN'},
+  {name:'Dr. Suresh Rao',spec:'Oncology',qual:'MBBS, MD, DM',exp:20,patients:78,rating:4.8,status:'On Leave',initials:'SR'},
+  {name:'Dr. Deepa Iyer',spec:'Gynecology',qual:'MBBS, MS',exp:15,patients:166,rating:4.9,status:'On Duty',initials:'DI'},
+];
+
+const appointments = [
+  {time:'09:00 AM',patient:'Ramesh Kumar',pid:'P-0042',doctor:'Dr. Rajan Mehta',dept:'Cardiology',type:'Follow-up',status:'Confirmed'},
+  {time:'09:30 AM',patient:'Anita Desai',pid:'P-0077',doctor:'Dr. Priya Sharma',dept:'Neurology',type:'OPD',status:'Confirmed'},
+  {time:'10:00 AM',patient:'Sunil Bose',pid:'P-0519',doctor:'Dr. Anil Verma',dept:'Orthopedics',type:'Procedure',status:'Pending'},
+  {time:'10:30 AM',patient:'Lakshmi Rao',pid:'P-0333',doctor:'Dr. Deepa Iyer',dept:'Gynecology',type:'Consultation',status:'Confirmed'},
+  {time:'11:00 AM',patient:'Mohan Lal',pid:'P-0118',doctor:'Dr. Anil Verma',dept:'Orthopedics',type:'Post-Op',status:'Confirmed'},
+  {time:'11:30 AM',patient:'Priya Mehta',pid:'P-0602',doctor:'Dr. Kavya Nair',dept:'Pediatrics',type:'OPD',status:'Cancelled'},
+  {time:'02:00 PM',patient:'Vikram Singh',pid:'P-0201',doctor:'Dr. Suresh Rao',dept:'Oncology',type:'Follow-up',status:'Pending'},
+  {time:'02:30 PM',patient:'Nisha Gupta',pid:'P-0410',doctor:'Dr. Rajan Mehta',dept:'Cardiology',type:'Emergency',status:'Confirmed'},
+];
+
+const drugs = [
+  {name:'Amoxicillin',cat:'Antibiotics',form:'500mg Capsule',stock:840,max:1000,price:12},
+  {name:'Metformin',cat:'Cardiovascular',form:'1000mg Tablet',stock:320,max:600,price:8},
+  {name:'Atorvastatin',cat:'Cardiovascular',form:'40mg Tablet',stock:215,max:500,price:22},
+  {name:'Paracetamol',cat:'Analgesics',form:'500mg Tablet',stock:1200,max:2000,price:3},
+  {name:'Omeprazole',cat:'Analgesics',form:'20mg Capsule',stock:48,max:400,price:14},
+  {name:'Ciprofloxacin',cat:'Antibiotics',form:'500mg Tablet',stock:180,max:600,price:18},
+  {name:'Amlodipine',cat:'Cardiovascular',form:'5mg Tablet',stock:560,max:800,price:11},
+  {name:'Vitamin D3',cat:'Vitamins',form:'60K IU Capsule',stock:30,max:300,price:45},
+  {name:'Pregabalin',cat:'Neurological',form:'75mg Capsule',stock:240,max:400,price:38},
+];
+
+const emrRecords = [
+  {id:'EMR-2441',pid:'P-0042',name:'Ramesh Kumar',diag:'Hypertensive Heart Disease',date:'2026-03-07',doctor:'Dr. Rajan Mehta',status:'Active'},
+  {id:'EMR-2440',pid:'P-0077',name:'Anita Desai',diag:'Migraine with Aura',date:'2026-03-06',doctor:'Dr. Priya Sharma',status:'Follow-up'},
+  {id:'EMR-2439',pid:'P-0118',name:'Mohan Lal',diag:'Lumbar Disc Herniation L4-L5',date:'2026-03-05',doctor:'Dr. Anil Verma',status:'Post-Op'},
+  {id:'EMR-2438',pid:'P-0201',name:'Vikram Singh',diag:'Stage III Colorectal Carcinoma',date:'2026-03-04',doctor:'Dr. Suresh Rao',status:'Critical'},
+  {id:'EMR-2437',pid:'P-0154',name:'Sunita Patel',diag:'Gestational Hypertension',date:'2026-03-03',doctor:'Dr. Deepa Iyer',status:'Admitted'},
+];
+
+const emrDetail = {
+  'EMR-2441':{vitals:{bp:'148/92 mmHg',hr:'88 bpm',temp:'98.4°F',spo2:'97%',weight:'78 kg'},
+    meds:['Amlodipine 5mg OD','Metoprolol 25mg BD','Aspirin 75mg OD'],
+    notes:'Patient presents with poorly controlled hypertension. ECG shows LVH pattern. Echo scheduled for follow-up. Salt restriction and weight loss counselled.'},
+  'EMR-2440':{vitals:{bp:'116/74 mmHg',hr:'72 bpm',temp:'98.6°F',spo2:'99%',weight:'62 kg'},
+    meds:['Sumatriptan 50mg PRN','Topiramate 25mg OD','Paracetamol 500mg PRN'],
+    notes:'Chronic migraine with visual aura. Trigger diary maintained. Neuroimaging (MRI Brain) — normal. Prophylaxis started.'},
+  'EMR-2439':{vitals:{bp:'122/80 mmHg',hr:'76 bpm',temp:'98.2°F',spo2:'98%',weight:'84 kg'},
+    meds:['Pregabalin 75mg BD','Diclofenac 50mg TDS','Pantoprazole 40mg OD'],
+    notes:'Post-operative day 3 following L4-L5 discectomy. Wound healing satisfactorily. Physiotherapy initiated. Neurological deficits improving.'},
+};
+
+const labTests = {
+  blood:['Complete Blood Count (CBC)','Liver Function Test (LFT)','Kidney Function Test (KFT)','Fasting Blood Glucose','HbA1c','Lipid Profile','Thyroid Function (TSH)','Coagulation Profile'],
+  urine:['Routine Urine Analysis','Urine Culture & Sensitivity','24hr Urine Protein','Urine Microalbumin'],
+  imaging:['Chest X-Ray (PA View)','USG Abdomen','CT Scan Abdomen','MRI Brain','ECHO Cardiography','Bone Scan'],
+  micro:['Blood Culture','Sputum Culture','Wound Swab C&S','Stool Culture','AFB Smear'],
+  cardiac:['ECG (12-Lead)','ECHO Cardiography','Treadmill Test (TMT)','Holter Monitor','Cardiac Biomarkers (Troponin, CK-MB)'],
+};
+
+const labPending = [
+  {ord:'LAB-4821',patient:'Ramesh Kumar',pid:'P-0042',test:'Lipid Profile',priority:'Routine',status:'In Progress'},
+  {ord:'LAB-4822',patient:'Vikram Singh',pid:'P-0201',test:'Tumor Markers',priority:'STAT',status:'Sample Collected'},
+  {ord:'LAB-4823',patient:'Meena Sharma',pid:'P-0312',test:'Cardiac Biomarkers',priority:'Urgent',status:'Processing'},
+  {ord:'LAB-4824',patient:'Arjun Reddy',pid:'P-0274',test:'CBC',priority:'Routine',status:'Pending'},
+  {ord:'LAB-4825',patient:'Anita Desai',pid:'P-0077',test:'MRI Brain',priority:'Routine',status:'Scheduled'},
+];
+
+const labResultsData = {
+  p001:[
+    {test:'Haemoglobin',val:'11.2 g/dL',range:'13.5-17.5',cls:'lo'},
+    {test:'Total Cholesterol',val:'224 mg/dL',range:'<200',cls:'hi'},
+    {test:'LDL Cholesterol',val:'148 mg/dL',range:'<100',cls:'hi'},
+    {test:'HDL Cholesterol',val:'42 mg/dL',range:'>40',cls:'ok'},
+    {test:'Triglycerides',val:'188 mg/dL',range:'<150',cls:'hi'},
+    {test:'Blood Glucose (F)',val:'96 mg/dL',range:'70-100',cls:'ok'},
+    {test:'HbA1c',val:'5.8%',range:'<5.7',cls:'hi'},
+    {test:'Serum Creatinine',val:'1.1 mg/dL',range:'0.7-1.3',cls:'ok'},
+  ],
+  p002:[
+    {test:'Haemoglobin',val:'12.4 g/dL',range:'12-16',cls:'ok'},
+    {test:'WBC Count',val:'9,200/µL',range:'4000-11000',cls:'ok'},
+    {test:'Platelet Count',val:'2.4 L/µL',range:'1.5-4.5',cls:'ok'},
+    {test:'Serum Na+',val:'138 mEq/L',range:'136-145',cls:'ok'},
+    {test:'Serum K+',val:'3.4 mEq/L',range:'3.5-5.1',cls:'lo'},
+    {test:'TSH',val:'4.8 mIU/L',range:'0.4-4.0',cls:'hi'},
+  ],
+  p003:[
+    {test:'Haemoglobin',val:'14.2 g/dL',range:'13.5-17.5',cls:'ok'},
+    {test:'ESR',val:'68 mm/hr',range:'0-20',cls:'hi'},
+    {test:'CRP',val:'48 mg/L',range:'<5',cls:'hi'},
+    {test:'Rheumatoid Factor',val:'Positive',range:'Negative',cls:'hi'},
+    {test:'Anti-CCP',val:'Positive',range:'Negative',cls:'hi'},
+    {test:'ANA',val:'Negative',range:'Negative',cls:'ok'},
+  ],
+};
+
+const invoices = [
+  {id:'INV-8841',patient:'Ramesh Kumar',amount:'₹ 12,400',status:'Paid',date:'09 Mar'},
+  {id:'INV-8840',patient:'Anita Desai',amount:'₹ 8,200',status:'Paid',date:'09 Mar'},
+  {id:'INV-8839',patient:'Mohan Lal',amount:'₹ 34,800',status:'Partial',date:'08 Mar'},
+  {id:'INV-8838',patient:'Sunita Patel',amount:'₹ 6,400',status:'Pending',date:'08 Mar'},
+  {id:'INV-8837',patient:'Vikram Singh',amount:'₹ 18,600',status:'Paid',date:'07 Mar'},
+  {id:'INV-8836',patient:'Arjun Reddy',amount:'₹ 4,200',status:'Pending',date:'07 Mar'},
+  {id:'INV-8835',patient:'Meena Sharma',amount:'₹ 22,000',status:'Overdue',date:'05 Mar'},
+  {id:'INV-8834',patient:'Nisha Gupta',amount:'₹ 9,800',status:'Paid',date:'05 Mar'},
+];
+
+const billTemplates = {
+  opd:[
+    {name:'Consultation Fee',qty:'1 visit',amt:800},
+    {name:'ECG',qty:'1 test',amt:400},
+    {name:'Nursing Charges',qty:'1 hr',amt:200},
+  ],
+  ipd:[
+    {name:'Bed Charges (General Ward)',qty:'3 days',amt:4500},
+    {name:'Doctor Visit Charges',qty:'3 visits',amt:2400},
+    {name:'Nursing Charges',qty:'3 days',amt:1800},
+    {name:'Medicines',qty:'Dispensed',amt:3200},
+  ],
+  surgery:[
+    {name:'Surgical Procedure',qty:'1',amt:28000},
+    {name:'Anaesthesia',qty:'1',amt:8000},
+    {name:'OT Charges',qty:'3 hrs',amt:6000},
+    {name:'ICU / Recovery',qty:'12 hrs',amt:7200},
+    {name:'Blood Products',qty:'2 units',amt:4400},
+    {name:'Post-op Medicines',qty:'Bundle',amt:3800},
+  ],
+  lab:[
+    {name:'Blood Tests (Panel)',qty:'1 set',amt:2200},
+    {name:'Urine Analysis',qty:'1 test',amt:400},
+    {name:'Radiology',qty:'1 film',amt:1200},
+  ],
+};
+
+const activityFeedData = [
+  {type:'teal',icon:'user-plus',text:'New patient <b>Pooja Gupta</b> registered (P-0421)',time:'2 min ago'},
+  {type:'gold',icon:'calendar',text:'Appointment confirmed: <b>Ramesh Kumar</b> at 9:00 AM',time:'8 min ago'},
+  {type:'red',icon:'alert',text:'Low stock alert: <b>Vitamin D3</b> — 30 units remaining',time:'15 min ago'},
+  {type:'blue',icon:'file',text:'Lab results ready for <b>Anita Desai</b> — TSH elevated',time:'22 min ago'},
+  {type:'teal',icon:'check',text:'Invoice <b>INV-8841</b> paid by Ramesh Kumar',time:'35 min ago'},
+  {type:'red',icon:'heart',text:'Critical alert: <b>Vikram Singh</b> vitals deteriorating',time:'1 hr ago'},
+  {type:'blue',icon:'pill',text:'Medication dispensed: <b>Metformin 1000mg</b> × 30 tabs',time:'1.5 hrs ago'},
+];
+
+// ═══════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════
+const pageTitles = {overview:'Overview',patients:'Patient Registration',appointments:'Appointment Scheduling',doctors:'Doctor Management',emr:'Medical Records',pharmacy:'Pharmacy Inventory',lab:'Laboratory Reports',billing:'Automated Billing'};
+
+function nav(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+  if(el){el.classList.add('active');}
+  else{document.querySelectorAll('.ni').forEach(n=>{if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'"))n.classList.add('active');})}
+  document.getElementById('pageTitle').innerHTML = pageTitles[id]+'<span id="pageSub"></span>';
+  updateClock();
+}
+
+// ═══════════════════════════════════════════════
+//  CLOCK
+// ═══════════════════════════════════════════════
+function updateClock(){
+  const now=new Date();
+  const opts={weekday:'short',year:'numeric',month:'short',day:'numeric'};
+  document.getElementById('liveClock').textContent=now.toLocaleDateString('en-IN',opts)+' · '+now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(updateClock,1000);updateClock();
+
+// ═══════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════
+let toastTimer;
+function toast(msg,type='success'){
+  const el=document.getElementById('toastEl');
+  const ico=document.getElementById('toastIco');
+  document.getElementById('toastMsg').textContent=msg;
+  const colors={success:'var(--teal3)',info:'rgba(91,164,245,.12)',error:'rgba(224,92,92,.12)',warning:'rgba(245,166,35,.12)'};
+  const svgs={success:'<polyline points="20 6 9 17 4 12"/>',info:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',error:'<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',warning:'<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'};
+  ico.style.background=colors[type]||colors.success;
+  ico.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14">${svgs[type]||svgs.success}</svg>`;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+// ═══════════════════════════════════════════════
+//  MODALS
+// ═══════════════════════════════════════════════
+function openModal(id){document.getElementById('modal-'+id).classList.add('open')}
+function closeModal(id){document.getElementById('modal-'+id).classList.remove('open')}
+document.querySelectorAll('.modal-bd').forEach(bd=>bd.addEventListener('click',e=>{if(e.target===bd)bd.classList.remove('open')}));
+
+// ═══════════════════════════════════════════════
+//  OVERVIEW
+// ═══════════════════════════════════════════════
+(function initOverview(){
+  const heights=[55,72,48,88,65,78,91];
+  const chart=document.getElementById('admChart');
+  heights.forEach((h,i)=>{
+    const b=document.createElement('div');b.className='cb';
+    b.style.cssText=`height:${h}%;animation-delay:${i*.08}s`;
+    b.title=`Day ${i+1}: ${Math.round(h*1.2)} admissions`;
+    chart.appendChild(b);
+  });
+
+  const feed=document.getElementById('activityFeed');
+  const iconMap={
+    'user-plus':'<path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
+    'calendar':'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    'alert':'<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>',
+    'file':'<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+    'check':'<polyline points="20 6 9 17 4 12"/>',
+    'heart':'<path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>',
+    'pill':'<path d="M10.5 20.5l10-10a4.95 4.95 0 00-7-7l-10 10a4.95 4.95 0 007 7z"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/>',
+  };
+  const colorMap={teal:'var(--teal3)',gold:'var(--gold2)',red:'rgba(224,92,92,.12)',blue:'rgba(91,164,245,.12)'};
+  const strokeMap={teal:'var(--teal2)',gold:'var(--gold)',red:'var(--danger)',blue:'var(--info)'};
+  activityFeedData.forEach(a=>{
+    feed.innerHTML+=`<div class="act-row"><div class="act-ico" style="background:${colorMap[a.type]};color:${strokeMap[a.type]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${iconMap[a.icon]}</svg></div><div class="act-text">${a.text}</div><div class="act-time">${a.time}</div></div>`;
+  });
+
+  const tl=document.getElementById('upcomingTL');
+  const upcoming=appointments.filter(a=>a.status!=='Cancelled').slice(0,5);
+  upcoming.forEach(a=>{
+    const c=a.status==='Confirmed'?'':'g';
+    tl.innerHTML+=`<div class="tl-item"><div class="tl-dot ${c}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div class="tl-title">${a.patient}</div><div class="tl-sub">${a.doctor} · ${a.dept}</div><div class="tl-time">${a.time} — ${a.type}</div></div></div>`;
+  });
+})();
+
+// ═══════════════════════════════════════════════
+//  PATIENTS
+// ═══════════════════════════════════════════════
+let patientData=[...patients];
+function renderPatients(data){
+  const tb=document.getElementById('patientTbody');
+  const statusClasses={Admitted:'bg-blue',OPD:'bg-teal','Post-Op':'bg-gold',Critical:'bg-red',Discharged:'bg-grey'};
+  tb.innerHTML=data.map(p=>`
+    <tr>
+      <td><span style="font-size:.72rem;color:var(--teal2);font-family:var(--ff-serif)">${p.id}</span></td>
+      <td><b>${p.name}</b></td>
+      <td>${p.age} / ${p.gender}</td>
+      <td><span class="badge bg-gold">${p.blood}</span></td>
+      <td>${p.dept}</td>
+      <td class="td-sm">${p.doctor}</td>
+      <td><span class="badge ${statusClasses[p.status]||'bg-grey'}"><span class="b-dot"></span>${p.status}</span></td>
+      <td><div style="display:flex;gap:6px">
+        <button class="btn btn-s" style="padding:4px 10px;font-size:.7rem" onclick="viewPatient('${p.id}')">View</button>
+        <button class="btn btn-d" style="padding:4px 10px;font-size:.7rem" onclick="dischargePatient('${p.id}')">Discharge</button>
+      </div></td>
+    </tr>`).join('');
+}
+renderPatients(patientData);
+
+function filterPatients(q){
+  const f=patientData.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())||p.id.toLowerCase().includes(q.toLowerCase())||p.dept.toLowerCase().includes(q.toLowerCase()));
+  renderPatients(f);
+}
+
+function addPatient(){
+  const fn=document.getElementById('np-fname').value.trim();
+  const ln=document.getElementById('np-lname').value.trim();
+  if(!fn||!ln){toast('Please enter first and last name','error');return;}
+  const newId='P-0'+String(Math.floor(Math.random()*900)+500);
+  const p={id:newId,name:fn+' '+ln,age:calculateAge(document.getElementById('np-dob').value)||'—',
+    gender:document.getElementById('np-gender').value[0],
+    blood:document.getElementById('np-blood').value,
+    dept:document.getElementById('np-dept').value,
+    doctor:document.getElementById('np-doc').value,
+    status:'OPD'};
+  patientData.unshift(p);
+  renderPatients(patientData);
+  closeModal('addPatient');
+  toast(`Patient ${fn} ${ln} registered as ${newId}`,'success');
+  document.getElementById('kpi-patients').textContent=(parseInt(document.getElementById('kpi-patients').textContent.replace(',',''))+1).toLocaleString();
+}
+
+function calculateAge(dob){if(!dob)return null;return Math.floor((new Date()-new Date(dob))/(365.25*24*60*60*1000));}
+
+function viewPatient(id){const p=patientData.find(x=>x.id===id);if(p)toast(`Viewing record for ${p.name} (${p.id})`,'info');}
+function dischargePatient(id){
+  const p=patientData.find(x=>x.id===id);if(!p)return;
+  p.status='Discharged';renderPatients(patientData);
+  toast(`${p.name} has been discharged`,'success');
+}
+
+// ═══════════════════════════════════════════════
+//  APPOINTMENTS
+// ═══════════════════════════════════════════════
+let calDate=new Date(2026,2,1);
+const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const dows=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function renderCalendar(){
+  const y=calDate.getFullYear(),m=calDate.getMonth();
+  document.getElementById('calMonthSub').textContent=months[m]+' '+y;
+  const first=new Date(y,m,1).getDay();
+  const days=new Date(y,m+1,0).getDate();
+  const today=new Date();
+  const grid=document.getElementById('calGrid');
+  grid.innerHTML='';
+  dows.forEach(d=>{const h=document.createElement('div');h.className='cal-dow';h.textContent=d;grid.appendChild(h);});
+  for(let i=0;i<first;i++){const e=document.createElement('div');e.className='cal-day empty';grid.appendChild(e);}
+  for(let d=1;d<=days;d++){
+    const cell=document.createElement('div');cell.className='cal-day';
+    const isToday=d===today.getDate()&&m===today.getMonth()&&y===today.getFullYear();
+    if(isToday)cell.classList.add('today');
+    cell.innerHTML=`<div class="cdn">${d}</div>`;
+    const appts=sampleAppts[d]||[];
+    appts.forEach(a=>{
+      cell.innerHTML+=`<div class="ce ${a.u?'urgent':a.g?'gold':''}">${a.t}</div>`;
+      cell.classList.add('has-appt');
+    });
+    cell.onclick=()=>toast(`${appts.length} appointment(s) on ${months[m]} ${d}`,'info');
+    grid.appendChild(cell);
+  }
+}
+
+const sampleAppts={3:[{t:'Dr. Mehta 9AM'}],5:[{t:'Dr. Sharma 10AM'},{t:'Dr. Verma 2PM',u:true}],9:[{t:'Follow-up 9AM'},{t:'OPD 11AM'},{t:'Urgent 3PM',u:true}],12:[{t:'Dr. Nair 2PM',g:true}],15:[{t:'Surgery Pre-op',u:true}],18:[{t:'Dr. Iyer 10AM'}],22:[{t:'Review 9AM'}],25:[{t:'Dr. Mehta 11AM'},{t:'Lab Visit'}],28:[{t:'Discharge',g:true}]};
+
+function changeMonth(dir){calDate=new Date(calDate.getFullYear(),calDate.getMonth()+dir,1);renderCalendar();}
+renderCalendar();
+
+(function renderAppts(){
+  const today=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('apptTodaySub').textContent=today;
+  const statusClasses={Confirmed:'bg-green',Pending:'bg-gold',Cancelled:'bg-red'};
+  document.getElementById('apptTbody').innerHTML=appointments.map(a=>`
+    <tr>
+      <td><b>${a.time}</b></td>
+      <td>${a.patient}<br><span class="td-sm">${a.pid}</span></td>
+      <td>${a.doctor}</td>
+      <td>${a.dept}</td>
+      <td><span class="badge bg-grey">${a.type}</span></td>
+      <td><span class="badge ${statusClasses[a.status]||'bg-grey'}"><span class="b-dot"></span>${a.status}</span></td>
+      <td><div style="display:flex;gap:6px">
+        <button class="btn btn-s" style="padding:4px 10px;font-size:.7rem" onclick="toast('Appointment confirmed','success')">Confirm</button>
+        <button class="btn btn-d" style="padding:4px 10px;font-size:.7rem" onclick="toast('Appointment cancelled','error')">Cancel</button>
+      </div></td>
+    </tr>`).join('');
+})();
+
+function bookAppointment(){
+  const p=document.getElementById('appt-patient').value.trim();
+  if(!p){toast('Please enter patient name','error');return;}
+  toast(`Appointment booked for ${p}`,'success');
+  clearApptForm();
+  const nb=document.querySelector('.ni-badge');
+  if(nb)nb.textContent=parseInt(nb.textContent)+1;
+}
+function clearApptForm(){['appt-patient','appt-pid','appt-notes'].forEach(id=>document.getElementById(id).value='');}
+
+// ═══════════════════════════════════════════════
+//  DOCTORS
+// ═══════════════════════════════════════════════
+let doctorData=[...doctors];
+function renderDoctors(data){
+  document.getElementById('docGrid').innerHTML=data.map(d=>`
+    <div class="doc-card" onclick="toast('Viewing profile: ${d.name}','info')">
+      <div class="doc-av">${d.initials}</div>
+      <div class="doc-name">${d.name}</div>
+      <div class="doc-spec">${d.spec}</div>
+      <span class="badge ${d.status==='On Duty'?'bg-green':'bg-gold'}"><span class="b-dot"></span>${d.status}</span>
+      <div class="doc-stats">
+        <div class="ds-item"><div class="ds-val">${d.patients}</div><div class="ds-lbl">Patients</div></div>
+        <div class="ds-item"><div class="ds-val">${d.exp}yr</div><div class="ds-lbl">Exp.</div></div>
+        <div class="ds-item"><div class="ds-val">${d.rating}</div><div class="ds-lbl">Rating</div></div>
+      </div>
+    </div>`).join('');
+}
+renderDoctors(doctorData);
+
+function filterDoctors(dept){renderDoctors(dept?doctorData.filter(d=>d.spec===dept):doctorData);}
+
+function addDoctor(){
+  const name=document.getElementById('nd-name').value.trim();
+  if(!name){toast('Please enter doctor name','error');return;}
+  const d={name,spec:document.getElementById('nd-spec').value,qual:document.getElementById('nd-qual').value||'MBBS',exp:parseInt(document.getElementById('nd-exp').value)||0,patients:0,rating:5.0,status:'On Duty',initials:name.split(' ').map(w=>w[0]).slice(0,2).join('')};
+  doctorData.unshift(d);
+  renderDoctors(doctorData);
+  closeModal('addDoctor');
+  toast(`${name} added to the system`,'success');
+}
+
+(function renderDocSchedule(){
+  const schedule=[
+    ['Dr. Rajan Mehta','Cardiology','✓','✓','✓','✓','✓','✓'],
+    ['Dr. Priya Sharma','Neurology','✓','✓','-','✓','✓','-'],
+    ['Dr. Anil Verma','Orthopedics','✓','-','✓','✓','✓','✓'],
+    ['Dr. Kavya Nair','Pediatrics','✓','✓','✓','-','✓','-'],
+    ['Dr. Suresh Rao','Oncology','-','-','-','-','-','-'],
+    ['Dr. Deepa Iyer','Gynecology','✓','✓','✓','✓','-','✓'],
+  ];
+  document.getElementById('docSchedule').innerHTML=schedule.map(r=>`<tr>
+    <td><b>${r[0]}</b></td><td class="td-sm">${r[1]}</td>
+    ${r.slice(2).map(v=>`<td style="text-align:center;color:${v==='✓'?'var(--success)':'var(--muted2)'};">${v}</td>`).join('')}
+    <td><span class="badge ${r[2]==='✓'?'bg-green':'bg-gold'}"><span class="b-dot"></span>${r[2]==='✓'?'Available':'On Leave'}</span></td>
+  </tr>`).join('');
+})();
+
+// ═══════════════════════════════════════════════
+//  EMR
+// ═══════════════════════════════════════════════
+(function renderEMR(){
+  const list=document.getElementById('emrList');
+  const statusClasses={Active:'bg-teal',Critical:'bg-red','Follow-up':'bg-gold','Post-Op':'bg-blue',Admitted:'bg-blue'};
+  list.innerHTML=emrRecords.map(r=>`
+    <div class="emr-card" onclick="showEMRDetail('${r.id}','${r.name}')">
+      <div class="emr-top">
+        <span class="emr-id">${r.id} · ${r.pid}</span>
+        <span class="badge ${statusClasses[r.status]||'bg-grey'}">${r.status}</span>
+      </div>
+      <div class="emr-name">${r.name}</div>
+      <div class="emr-diag">${r.diag}</div>
+      <div class="emr-foot">
+        <span class="td-sm">${r.doctor}</span>
+        <span class="td-sm" style="margin-left:auto">${r.date}</span>
+      </div>
+    </div>`).join('');
+})();
+
+function showEMRDetail(id, name){
+  const d=emrDetail[id];
+  document.getElementById('emrDetailSub').textContent=name;
+  if(!d){document.getElementById('emrDetail').innerHTML=`<div style="padding:20px"><p style="color:var(--muted);font-size:.83rem">Detailed record not available in demo.</p></div>`;return;}
+  document.getElementById('emrDetail').innerHTML=`
+    <div style="margin-bottom:16px">
+      <div style="font-size:.68rem;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:10px">Vital Signs</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        ${Object.entries(d.vitals).map(([k,v])=>`<div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:9px;padding:10px 12px"><div style="font-size:.75rem;font-weight:700;color:var(--white)">${v}</div><div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px">${k.toUpperCase().replace('_',' ')}</div></div>`).join('')}
+      </div>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="font-size:.68rem;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:10px">Current Medications</div>
+      ${d.meds.map(m=>`<div style="background:var(--teal3);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:.8rem;color:var(--teal2)">${m}</div>`).join('')}
+    </div>
+    <div>
+      <div style="font-size:.68rem;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px">Clinical Notes</div>
+      <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:13px;font-size:.81rem;color:var(--muted);line-height:1.65">${d.notes}</div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px">
+      <button class="btn btn-p" onclick="toast('Record exported as PDF','success')">Export PDF</button>
+      <button class="btn btn-s" onclick="toast('Prescription printed','info')">Print Rx</button>
+    </div>`;
+}
+
+function saveEMR(){closeModal('newEMR');toast('Medical record saved successfully','success');}
+
+// ═══════════════════════════════════════════════
+//  PHARMACY
+// ═══════════════════════════════════════════════
+let drugData=[...drugs];
+function renderDrugs(data){
+  const colors={Analgesics:'var(--warning)',Antibiotics:'var(--teal2)',Cardiovascular:'var(--danger)',Neurological:'var(--info)',Vitamins:'var(--success)'};
+  document.getElementById('drugGrid').innerHTML=data.map(d=>{
+    const pct=Math.round(d.stock/d.max*100);
+    const low=d.stock<100;
+    return `<div class="dc" onclick="toast('Viewing ${d.name} inventory details','info')">
+      <div class="dc-name">${d.name}</div>
+      <div class="dc-cat">${d.cat} · ${d.form}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="badge ${low?'bg-red':'bg-green'}"><span class="b-dot"></span>${low?'Low Stock':'In Stock'}</span>
+        <span style="font-size:.78rem;color:var(--white);font-weight:700">₹${d.price}</span>
+      </div>
+      <div class="dc-row"><span class="dc-qty">${d.stock.toLocaleString()} / ${d.max.toLocaleString()} units</span></div>
+      <div class="dc-bar"><div class="dc-fill" style="width:${pct}%;background:${low?'var(--danger)':colors[d.cat]||'var(--teal2)'}"></div></div>
+    </div>`;
+  }).join('');
+}
+renderDrugs(drugData);
+
+function filterDrugs(cat){renderDrugs(cat?drugData.filter(d=>d.cat===cat):drugData);}
+
+function addDrug(){
+  closeModal('addDrug');
+  toast('Item added to pharmacy inventory','success');
+}
+
+// ═══════════════════════════════════════════════
+//  LABORATORY
+// ═══════════════════════════════════════════════
+(function initLab(){
+  document.getElementById('labPending').innerHTML=labPending.map(l=>`<tr>
+    <td style="color:var(--teal2);font-size:.72rem;font-family:var(--ff-serif)">${l.ord}</td>
+    <td>${l.patient}<br><span class="td-sm">${l.pid}</span></td>
+    <td>${l.test}</td>
+    <td><span class="badge ${l.priority==='STAT'?'bg-red':l.priority==='Urgent'?'bg-gold':'bg-grey'}">${l.priority}</span></td>
+    <td><span class="badge bg-blue"><span class="b-dot"></span>${l.status}</span></td>
+  </tr>`).join('');
+  const apptSub=document.getElementById('apptTodaySub');
+  if(apptSub)apptSub.textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+})();
+
+function updateLabTests(cat){
+  const sel=document.getElementById('lab-test');
+  sel.innerHTML='';
+  (labTests[cat]||[]).forEach(t=>{const o=document.createElement('option');o.textContent=t;sel.appendChild(o);});
+  if(!cat)sel.innerHTML='<option>-- Choose category first --</option>';
+}
+
+function submitLabOrder(){
+  const pid=document.getElementById('lab-pid').value.trim();
+  const name=document.getElementById('lab-name').value.trim();
+  if(!pid||!name){toast('Please enter patient ID and name','error');return;}
+  const test=document.getElementById('lab-test').value;
+  toast(`Lab order submitted: ${test} for ${name}`,'success');
+  ['lab-pid','lab-name','lab-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('lab-cat').value='';document.getElementById('lab-test').innerHTML='<option>-- Choose category first --</option>';
+}
+
+function showLabResults(pid){
+  const area=document.getElementById('labResultsArea');
+  if(!pid){area.innerHTML=`<div style="text-align:center;padding:32px 0;color:var(--muted2);font-size:.85rem">Select a patient to view lab results</div>`;return;}
+  const results=labResultsData[pid];
+  if(!results){area.innerHTML=`<div style="padding:16px;color:var(--muted)">No results found.</div>`;return;}
+  const patNames={p001:'P-0042 — Ramesh Kumar',p002:'P-0077 — Anita Desai',p003:'P-0118 — Mohan Lal'};
+  area.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div><div style="font-weight:700;color:var(--white)">${patNames[pid]}</div>
+      <div style="font-size:.72rem;color:var(--muted)">Reported: ${new Date().toLocaleDateString('en-IN')}</div></div>
+      <span class="badge bg-teal"><span class="b-dot"></span>Verified</span>
+    </div>
+    ${results.map(r=>`<div class="lr">
+      <div class="lr-name">${r.test}</div>
+      <div>
+        <span class="lr-val ${r.cls}">${r.val}</span>
+        <span class="lr-range">Ref: ${r.range}</span>
+      </div>
+      <span class="badge ${r.cls==='ok'?'bg-green':r.cls==='hi'?'bg-red':'bg-gold'}">${r.cls==='ok'?'Normal':r.cls==='hi'?'High':'Low'}</span>
+    </div>`).join('')}`;
+}
+
+// ═══════════════════════════════════════════════
+//  BILLING
+// ═══════════════════════════════════════════════
+function updateBillItems(type){
+  const items=billTemplates[type]||billTemplates.opd;
+  const total=items.reduce((s,i)=>s+i.amt,0);
+  document.getElementById('billItems').innerHTML=items.map(i=>`
+    <div class="bill-line">
+      <div class="bl-info"><div class="bl-name">${i.name}</div><div class="bl-qty">${i.qty}</div></div>
+      <div class="bl-amt">₹ ${i.amt.toLocaleString()}</div>
+    </div>`).join('');
+  document.getElementById('billTotal').textContent='₹ '+total.toLocaleString();
+}
+updateBillItems('opd');
+
+(function renderInvoices(){
+  const statusClasses={Paid:'bg-green',Partial:'bg-gold',Pending:'bg-blue',Overdue:'bg-red'};
+  document.getElementById('invoiceTbody').innerHTML=invoices.map(i=>`<tr>
+    <td style="color:var(--teal2);font-family:var(--ff-serif);font-size:.78rem">${i.id}</td>
+    <td>${i.patient}</td>
+    <td style="font-weight:700;color:var(--white)">${i.amount}</td>
+    <td><span class="badge ${statusClasses[i.status]||'bg-grey'}"><span class="b-dot"></span>${i.status}</span></td>
+    <td class="td-sm">${i.date}</td>
+  </tr>`).join('');
+})();
+
+// ═══════════════════════════════════════════════
+//  SEARCH
+// ═══════════════════════════════════════════════
+function gsearchFn(q){
+  if(!q)return;
+  const p=patientData.find(x=>x.name.toLowerCase().includes(q.toLowerCase())||x.id.toLowerCase().includes(q.toLowerCase()));
+  if(p)toast(`Found: ${p.name} (${p.id}) — ${p.dept}`,'info');
+}
+
+// ═══════════════════════════════════════════════
+//  INIT DATE INPUTS
+// ═══════════════════════════════════════════════
+(function(){
+  const today=new Date().toISOString().split('T')[0];
+  document.querySelectorAll('input[type="date"]').forEach(i=>i.value=today);
+})();
+
+// Initial toast
+setTimeout(()=>toast('MediCore HMS loaded successfully','success'),600);
+</script>
+
+<!-- ═══════════════════════════════════════════════════════
+     PUBLIC HOME PAGE OVERLAY
+═══════════════════════════════════════════════════════ -->
+<div class="hp-overlay" id="homePage">
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="hp-nav">
+    <a class="hp-logo" onclick="hpScrollTo('hp-hero-sec')" style="cursor:pointer">
+      <div class="hp-logo-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="none"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      </div>
+      <div>
+        <div class="hp-logo-text">MediCore</div>
+        <div class="hp-logo-sub">HMS Platform</div>
+      </div>
+    </a>
+    <div class="hp-links">
+      <a onclick="hpScrollTo('hp-hero-sec')" class="active-link">Home</a>
+      <a onclick="hpScrollTo('hp-services-sec')">Services</a>
+      <a onclick="hpScrollTo('hp-about-sec')">About Us</a>
+      <a onclick="hpScrollTo('hp-doctors-sec')">Our Doctors</a>
+      <a onclick="hpScrollTo('hp-gallery-sec')">Gallery</a>
+      <a onclick="hpScrollTo('hp-contact-sec')">Contact</a>
+      <div class="hp-logins" id="hpLoginsWrap">
+        <a onclick="toggleLoginsMenu()" style="display:flex;align-items:center;gap:6px">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          Portal ▾
+        </a>
+        <div class="hp-logins-menu" id="hpLoginsMenu">
+          <a onclick="openLoginModal('admin')"><span>🏥</span> Admin Login</a>
+          <a onclick="openLoginModal('doctor')"><span>👨‍⚕️</span> Doctor Login</a>
+          <a onclick="openLoginModal('staff')"><span>🧑‍⚕️</span> Staff Login</a>
+          <a onclick="openLoginModal('patient')"><span>🧑‍🤝‍🧑</span> Patient Login</a>
+        </div>
+      </div>
+    </div>
+    <button class="hp-appt-btn" onclick="openApptModal()">
+      <span style="margin-right:6px">📅</span> Book Appointment
+    </button>
+  </nav>
+
+  <!-- ═══ HERO ═══ -->
+  <div class="hp-hero" id="hp-hero-sec">
+    <!-- Background layers -->
+    <div class="hp-hero-bg hp-hero-bg-1 active" id="hpBg0"></div>
+    <div class="hp-hero-bg hp-hero-bg-2" id="hpBg1"></div>
+    <div class="hp-hero-bg hp-hero-bg-3" id="hpBg2"></div>
+
+    <div class="hp-hero-content">
+      <div class="hp-hero-eyebrow">
+        <div class="pulse-dot"></div>
+        Welcome to MediCore Hospital
+      </div>
+      <h1 class="hp-hero-title" id="heroTitle">
+        <em>Excellence</em> in<br>Healthcare Delivery
+      </h1>
+      <p class="hp-hero-sub" id="heroSub">
+        Compassionate care, cutting-edge technology, and dedicated specialists — all united to serve your health and well-being, 24 hours a day.
+      </p>
+      <div class="hp-hero-ctas">
+        <button class="hp-cta-primary" onclick="openApptModal()">Book an Appointment</button>
+        <button class="hp-cta-secondary" onclick="hpScrollTo('hp-services-sec')">Explore Services →</button>
+      </div>
+      <div class="hp-hero-trust">
+        <div class="hp-trust-item">
+          <div class="hp-trust-ico">🏆</div>
+          <div>
+            <div class="hp-trust-val">25+</div>
+            <div class="hp-trust-lbl">Years of Excellence</div>
+          </div>
+        </div>
+        <div class="hp-trust-item">
+          <div class="hp-trust-ico">👨‍⚕️</div>
+          <div>
+            <div class="hp-trust-val">64</div>
+            <div class="hp-trust-lbl">Specialist Doctors</div>
+          </div>
+        </div>
+        <div class="hp-trust-item">
+          <div class="hp-trust-ico">🌟</div>
+          <div>
+            <div class="hp-trust-val">98%</div>
+            <div class="hp-trust-lbl">Patient Satisfaction</div>
+          </div>
+        </div>
+        <div class="hp-trust-item">
+          <div class="hp-trust-ico">🚑</div>
+          <div>
+            <div class="hp-trust-val">24/7</div>
+            <div class="hp-trust-lbl">Emergency Care</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="hp-arrow hp-arrow-prev" onclick="hpSlide(-1)">&#8249;</button>
+    <button class="hp-arrow hp-arrow-next" onclick="hpSlide(1)">&#8250;</button>
+    <div class="hp-dots">
+      <div class="hp-dot active" onclick="hpGoSlide(0)"></div>
+      <div class="hp-dot" onclick="hpGoSlide(1)"></div>
+      <div class="hp-dot" onclick="hpGoSlide(2)"></div>
+    </div>
+    <div class="hp-scroll-hint">
+      <div class="scroll-line"></div>
+      Scroll
+    </div>
+  </div>
+
+  <!-- ═══ STATS BAR ═══ -->
+  <div class="hp-statsbar">
+    <div class="hp-statsbar-item">
+      <div class="hp-sb-ico">🏥</div>
+      <div>
+        <div class="hp-sb-val">2,847</div>
+        <div class="hp-sb-lbl">Registered Patients</div>
+      </div>
+    </div>
+    <div class="hp-statsbar-item">
+      <div class="hp-sb-ico">🩺</div>
+      <div>
+        <div class="hp-sb-val">148</div>
+        <div class="hp-sb-lbl">Today's Appointments</div>
+      </div>
+    </div>
+    <div class="hp-statsbar-item">
+      <div class="hp-sb-ico">🔬</div>
+      <div>
+        <div class="hp-sb-val">12</div>
+        <div class="hp-sb-lbl">Departments</div>
+      </div>
+    </div>
+    <div class="hp-statsbar-item">
+      <div class="hp-sb-ico">🛏️</div>
+      <div>
+        <div class="hp-sb-val">200+</div>
+        <div class="hp-sb-lbl">Hospital Beds</div>
+      </div>
+    </div>
+    <div class="hp-statsbar-item">
+      <div class="hp-sb-ico">⚡</div>
+      <div>
+        <div class="hp-sb-val">&lt; 5 min</div>
+        <div class="hp-sb-lbl">Emergency Response</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SERVICES ═══ -->
+  <div class="hp-section hp-section-alt" id="hp-services-sec">
+    <div class="hp-section-label">What We Offer</div>
+    <div class="hp-section-title">Comprehensive Healthcare Services</div>
+    <div class="hp-section-sub">From emergency care to specialised treatments, every service is designed around your needs and comfort.</div>
+    <div class="hp-services-grid">
+      <div class="hp-service-card" style="--sc:#00b4a6">
+        <div class="hp-service-ico">🏥</div>
+        <div class="hp-service-title">OPD & Consultations</div>
+        <div class="hp-service-desc">Book outpatient appointments with specialist doctors across all clinical departments with ease.</div>
+      </div>
+      <div class="hp-service-card" style="--sc:#4f9cf0">
+        <div class="hp-service-ico">🧪</div>
+        <div class="hp-service-title">Diagnostic Laboratory</div>
+        <div class="hp-service-desc">Advanced pathology and diagnostic tests with rapid turnaround and secure digital report delivery.</div>
+      </div>
+      <div class="hp-service-card" style="--sc:#e8c86d">
+        <div class="hp-service-ico">💊</div>
+        <div class="hp-service-title">In-House Pharmacy</div>
+        <div class="hp-service-desc">Complete medicine inventory with prescription fulfilment, stock management, and patient dispensing.</div>
+      </div>
+      <div class="hp-service-card" style="--sc:#e05c5c">
+        <div class="hp-service-ico">🚑</div>
+        <div class="hp-service-title">Emergency Care</div>
+        <div class="hp-service-desc">24/7 emergency services with rapid response trauma teams and fully-equipped resuscitation bays.</div>
+      </div>
+      <div class="hp-service-card" style="--sc:#3ecf8e">
+        <div class="hp-service-ico">🛏️</div>
+        <div class="hp-service-title">In-Patient Care</div>
+        <div class="hp-service-desc">Comfortable wards, private rooms, and ICU facilities with round-the-clock nursing and vitals monitoring.</div>
+      </div>
+      <div class="hp-service-card" style="--sc:#a44ff0">
+        <div class="hp-service-ico">📋</div>
+        <div class="hp-service-title">Electronic Medical Records</div>
+        <div class="hp-service-desc">Secure digital health records accessible across departments, with complete audit trails and privacy controls.</div>
+      </div>
+      <div class="hp-service-card" style="--sc:#f0a44f">
+        <div class="hp-service-ico">💳</div>
+        <div class="hp-service-title">Billing & Insurance</div>
+        <div class="hp-service-desc">Transparent itemised billing, cashless insurance claim processing, and flexible payment options.</div>
+      </div>
+      <div class="hp-service-card" style="--sc:#5ba4f5">
+        <div class="hp-service-ico">📅</div>
+        <div class="hp-service-title">Smart Scheduling</div>
+        <div class="hp-service-desc">Intelligent appointment booking with real-time slot availability, reminders, and calendar integration.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ABOUT ═══ -->
+  <div class="hp-about" id="hp-about-sec">
+    <div class="hp-about-img">
+      <img src="https://images.unsplash.com/photo-1551190822-a9333d879b1f?w=800&q=85" alt="MediCore Hospital" loading="lazy"/>
+      <div class="hp-about-badge">
+        <div class="hp-about-badge-ico">🏆</div>
+        <div>
+          <div class="hp-about-badge-val">25+ Years</div>
+          <div class="hp-about-badge-lbl">of Clinical Excellence</div>
+        </div>
+      </div>
+    </div>
+    <div class="hp-about-text">
+      <div class="hp-section-label">Our Story</div>
+      <h2>Pioneering Healthcare Since 2001</h2>
+      <p>MediCore Hospital Management System is a fully integrated healthcare platform built to streamline every dimension of hospital operations — from patient registration and clinical workflow to pharmacy management, laboratory reporting, and financial billing.</p>
+      <p>Our mission is to empower every stakeholder — doctors, nurses, administrators, and patients — with seamless digital tools that enable exceptional care outcomes.</p>
+      <button class="hp-enter-btn" onclick="enterDashboard()">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Enter Dashboard
+      </button>
+      <div class="hp-stats-row">
+        <div class="hp-stat"><div class="hp-stat-val">2,847</div><div class="hp-stat-lbl">Active Patients</div></div>
+        <div class="hp-stat"><div class="hp-stat-val">64</div><div class="hp-stat-lbl">Specialist Doctors</div></div>
+        <div class="hp-stat"><div class="hp-stat-val">98%</div><div class="hp-stat-lbl">Satisfaction</div></div>
+        <div class="hp-stat"><div class="hp-stat-val">24/7</div><div class="hp-stat-lbl">Emergency</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ DOCTORS ═══ -->
+  <div class="hp-section hp-section-alt" id="hp-doctors-sec">
+    <div class="hp-section-label">Meet The Team</div>
+    <div class="hp-section-title">Our Specialist Doctors</div>
+    <div class="hp-section-sub">World-class clinicians dedicated to delivering precise, compassionate care across every specialty.</div>
+    <div class="hp-doc-strip">
+      <div class="hp-doc-card">
+        <div class="hp-doc-av">RM</div>
+        <div class="hp-doc-name">Dr. Rajan Mehta</div>
+        <div class="hp-doc-spec">Cardiologist</div>
+        <div class="hp-doc-exp">18 years experience</div>
+      </div>
+      <div class="hp-doc-card">
+        <div class="hp-doc-av" style="background:linear-gradient(135deg,#a44ff0,#4f30b0)">PS</div>
+        <div class="hp-doc-name">Dr. Priya Sharma</div>
+        <div class="hp-doc-spec">Neurologist</div>
+        <div class="hp-doc-exp">14 years experience</div>
+      </div>
+      <div class="hp-doc-card">
+        <div class="hp-doc-av" style="background:linear-gradient(135deg,#f0a44f,#c06820)">AV</div>
+        <div class="hp-doc-name">Dr. Anil Verma</div>
+        <div class="hp-doc-spec">Orthopedics</div>
+        <div class="hp-doc-exp">20 years experience</div>
+      </div>
+      <div class="hp-doc-card">
+        <div class="hp-doc-av" style="background:linear-gradient(135deg,#3ecf8e,#0f9e60)">KN</div>
+        <div class="hp-doc-name">Dr. Kavya Nair</div>
+        <div class="hp-doc-spec">Pediatrician</div>
+        <div class="hp-doc-exp">12 years experience</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ EMERGENCY BANNER ═══ -->
+  <div class="hp-section">
+    <div class="hp-emergency">
+      <div class="hp-emg-ico">🚨</div>
+      <div>
+        <div class="hp-emg-title">Emergency Services — Available 24/7</div>
+        <div class="hp-emg-sub">Our trauma team is always ready. Walk in or call our emergency helpline for immediate assistance.</div>
+      </div>
+      <div class="hp-emg-num">+91 98765 43210</div>
+    </div>
+  </div>
+
+  <!-- ═══ GALLERY ═══ -->
+  <div class="hp-section hp-section-alt" id="hp-gallery-sec">
+    <div class="hp-section-label">Facilities</div>
+    <div class="hp-section-title">A Glimpse Inside MediCore</div>
+    <div class="hp-section-sub">State-of-the-art infrastructure built for precision medicine and patient comfort.</div>
+    <div class="hp-gallery-grid">
+      <div class="hp-gallery-item">
+        <img src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=700&q=80" alt="ICU" loading="lazy"/>
+        <div class="hp-gallery-item-overlay"><div class="hp-gallery-caption">🏥 ICU &amp; Critical Care</div></div>
+      </div>
+      <div class="hp-gallery-item">
+        <img src="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=700&q=80" alt="Lab" loading="lazy"/>
+        <div class="hp-gallery-item-overlay"><div class="hp-gallery-caption">🔬 Advanced Laboratory</div></div>
+      </div>
+      <div class="hp-gallery-item">
+        <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=700&q=80" alt="OPD" loading="lazy"/>
+        <div class="hp-gallery-item-overlay"><div class="hp-gallery-caption">🩺 OPD Consultation Rooms</div></div>
+      </div>
+      <div class="hp-gallery-item">
+        <img src="https://images.unsplash.com/photo-1538108149393-fbbd81895907?w=700&q=80" alt="Surgery" loading="lazy"/>
+        <div class="hp-gallery-item-overlay"><div class="hp-gallery-caption">🔪 Operation Theatres</div></div>
+      </div>
+      <div class="hp-gallery-item">
+        <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=700&q=80" alt="Pharmacy" loading="lazy"/>
+        <div class="hp-gallery-item-overlay"><div class="hp-gallery-caption">💊 In-House Pharmacy</div></div>
+      </div>
+      <div class="hp-gallery-item">
+        <img src="https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?w=700&q=80" alt="Reception" loading="lazy"/>
+        <div class="hp-gallery-item-overlay"><div class="hp-gallery-caption">🏨 Patient Reception</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CONTACT ═══ -->
+  <div class="hp-section" id="hp-contact-sec">
+    <div class="hp-section-label">Reach Out</div>
+    <div class="hp-section-title">Contact Us</div>
+    <div class="hp-section-sub">We're always here for you — for appointments, medical queries, or emergencies.</div>
+    <div class="hp-contact-grid">
+      <div class="hp-contact-info">
+        <h3>We're Here For You</h3>
+        <div class="hp-contact-item">
+          <div class="hp-contact-ico">📍</div>
+          <div>
+            <div class="hp-contact-label">Address</div>
+            <div class="hp-contact-val">42, MediCore Lane, Health District<br>New Delhi – 110 001</div>
+          </div>
+        </div>
+        <div class="hp-contact-item">
+          <div class="hp-contact-ico">📞</div>
+          <div>
+            <div class="hp-contact-label">Phone</div>
+            <div class="hp-contact-val">+91 11 2345 6789</div>
+          </div>
+        </div>
+        <div class="hp-contact-item">
+          <div class="hp-contact-ico">🚨</div>
+          <div>
+            <div class="hp-contact-label">Emergency Helpline</div>
+            <div class="hp-contact-val">+91 98765 43210 (24/7)</div>
+          </div>
+        </div>
+        <div class="hp-contact-item">
+          <div class="hp-contact-ico">✉️</div>
+          <div>
+            <div class="hp-contact-label">Email</div>
+            <div class="hp-contact-val">info@medicorehms.in</div>
+          </div>
+        </div>
+        <div class="hp-contact-item">
+          <div class="hp-contact-ico">🕐</div>
+          <div>
+            <div class="hp-contact-label">OPD Timings</div>
+            <div class="hp-contact-val">Monday – Saturday: 8:00 AM – 8:00 PM</div>
+          </div>
+        </div>
+      </div>
+      <div class="hp-contact-form">
+        <h3>Send a Message</h3>
+        <div class="hp-form-group">
+          <label>Full Name</label>
+          <input type="text" placeholder="Your full name"/>
+        </div>
+        <div class="hp-form-group">
+          <label>Phone Number</label>
+          <input type="text" placeholder="+91 98765 43210"/>
+        </div>
+        <div class="hp-form-group">
+          <label>Department</label>
+          <select>
+            <option>-- Select Department --</option>
+            <option>General Medicine</option>
+            <option>Cardiology</option>
+            <option>Orthopaedics</option>
+            <option>Neurology</option>
+            <option>Paediatrics</option>
+            <option>Gynaecology</option>
+            <option>Emergency</option>
+          </select>
+        </div>
+        <div class="hp-form-group">
+          <label>Message</label>
+          <textarea placeholder="Describe your query or concern…"></textarea>
+        </div>
+        <button class="hp-submit-btn" onclick="hpFormSubmit()">
+          Send Message →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <div class="hp-footer">
+    <div class="hp-footer-logo">MediCore HMS</div>
+    <div style="font-size:.76rem">© 2026 MediCore Hospital Management System · All rights reserved.</div>
+    <div class="hp-footer-links">
+      <a>Privacy Policy</a>
+      <a>Terms of Service</a>
+      <a onclick="enterDashboard()">Staff Portal →</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- APPOINTMENT MODAL -->
+<div class="hp-modal-bd" id="hpApptModal">
+  <div class="hp-modal">
+    <div class="hp-modal-head">
+      <div class="hp-modal-title">📅 Book an Appointment</div>
+      <button class="hp-modal-close" onclick="closeApptModal()">✕</button>
+    </div>
+    <div class="hp-modal-body">
+      <div class="hp-form-group">
+        <label>Patient Name</label>
+        <input type="text" placeholder="Full name"/>
+      </div>
+      <div class="hp-form-group">
+        <label>Phone Number</label>
+        <input type="text" placeholder="+91 98765 43210"/>
+      </div>
+      <div class="hp-form-group">
+        <label>Department</label>
+        <select>
+          <option>-- Select Department --</option>
+          <option>General Medicine</option>
+          <option>Cardiology</option>
+          <option>Orthopaedics</option>
+          <option>Neurology</option>
+          <option>Paediatrics</option>
+          <option>Gynaecology</option>
+        </select>
+      </div>
+      <div class="hp-form-group">
+        <label>Preferred Date</label>
+        <input type="date"/>
+      </div>
+      <div class="hp-form-group">
+        <label>Preferred Time Slot</label>
+        <select>
+          <option>9:00 AM – 10:00 AM</option>
+          <option>10:00 AM – 11:00 AM</option>
+          <option>11:00 AM – 12:00 PM</option>
+          <option>2:00 PM – 3:00 PM</option>
+          <option>3:00 PM – 4:00 PM</option>
+          <option>4:00 PM – 5:00 PM</option>
+        </select>
+      </div>
+      <div class="hp-form-group">
+        <label>Reason for Visit</label>
+        <textarea placeholder="Brief description of symptoms or reason…"></textarea>
+      </div>
+      <button class="hp-submit-btn" onclick="hpApptSubmit()">Confirm Appointment</button>
+    </div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ═══ HOME PAGE LOGIC ═══
+
+// Carousel — background layer version
+let hpCurrent=0;
+const hpBgs=document.querySelectorAll('.hp-hero-bg');
+const hpDots=document.querySelectorAll('.hp-dot');
+const heroTitles=['<em>Excellence</em> in<br>Healthcare Delivery','Advanced Medical<br><em>Care</em> for You','Your Health,<br>Our <em>Priority</em>'];
+const heroSubs=[
+  'Compassionate care, cutting-edge technology, and dedicated specialists — all united to serve your health and well-being, 24 hours a day.',
+  'State-of-the-art facilities and experienced specialists committed to your recovery and long-term health.',
+  'From emergency response to routine check-ups, world-class healthcare services available 24/7.'
+];
+function hpGoSlide(n){
+  if(hpBgs[hpCurrent])hpBgs[hpCurrent].classList.remove('active');
+  if(hpDots[hpCurrent])hpDots[hpCurrent].classList.remove('active');
+  hpCurrent=(n+3)%3;
+  if(hpBgs[hpCurrent])hpBgs[hpCurrent].classList.add('active');
+  if(hpDots[hpCurrent])hpDots[hpCurrent].classList.add('active');
+  const t=document.getElementById('heroTitle');
+  const s=document.getElementById('heroSub');
+  if(t){t.style.opacity='0';t.style.transform='translateY(12px)';setTimeout(()=>{t.innerHTML=heroTitles[hpCurrent];t.style.transition='all .5s ease';t.style.opacity='1';t.style.transform='none';},200);}
+  if(s){s.style.opacity='0';setTimeout(()=>{s.textContent=heroSubs[hpCurrent];s.style.transition='all .5s ease .1s';s.style.opacity='1';},250);}
+}
+function hpSlide(dir){hpGoSlide(hpCurrent+dir);}
+setInterval(()=>hpSlide(1),6000);
+
+// Smooth scroll within overlay
+function hpScrollTo(id){
+  const el=document.getElementById(id);
+  if(el)el.scrollIntoView({behavior:'smooth'});
+}
+
+// Logins dropdown
+function toggleLoginsMenu(){
+  document.getElementById('hpLoginsMenu').classList.toggle('open');
+}
+document.addEventListener('click',function(e){
+  if(!document.getElementById('hpLoginsWrap').contains(e.target)){
+    document.getElementById('hpLoginsMenu').classList.remove('open');
+  }
+});
+
+// enterDashboard kept for any legacy references
+function enterDashboard(){
+  openLoginModal('admin');
+}
+
+// Appointment modal
+function openApptModal(){
+  document.getElementById('hpApptModal').classList.add('open');
+  // set today as default date
+  const d=document.querySelector('#hpApptModal input[type="date"]');
+  if(d)d.value=new Date().toISOString().split('T')[0];
+}
+function closeApptModal(){
+  document.getElementById('hpApptModal').classList.remove('open');
+}
+document.getElementById('hpApptModal').addEventListener('click',function(e){
+  if(e.target===this)closeApptModal();
+});
+
+function hpApptSubmit(){
+  closeApptModal();
+  // show a friendly confirmation
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:24px;right:24px;z-index:3000;background:#00b4a6;color:#fff;border-radius:14px;padding:14px 22px;font-size:.9rem;font-weight:600;box-shadow:0 12px 40px rgba(0,0,0,.2);animation:hpToastIn .4s ease both';
+  t.textContent='✅ Appointment booked successfully!';
+  document.body.appendChild(t);
+  const style=document.createElement('style');
+  style.textContent='@keyframes hpToastIn{from{opacity:0;transform:translateY(30px)}}';
+  document.head.appendChild(style);
+  setTimeout(()=>t.remove(),3500);
+}
+
+function hpFormSubmit(){
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:24px;right:24px;z-index:3000;background:#00b4a6;color:#fff;border-radius:14px;padding:14px 22px;font-size:.9rem;font-weight:600;box-shadow:0 12px 40px rgba(0,0,0,.2);animation:hpToastIn .4s ease both';
+  t.textContent='✅ Your message has been sent!';
+  document.body.appendChild(t);
+  const style2=document.createElement('style');
+  style2.textContent='@keyframes hpToastIn{from{opacity:0;transform:translateY(30px)}}';
+  document.head.appendChild(style2);
+  setTimeout(()=>t.remove(),3500);
+}
+</script>
+
+<!-- ═══ LOGIN MODAL ═══ -->
+<style>
+#loginModalBackdrop{
+  display:none;position:fixed;inset:0;z-index:9000;
+  background:rgba(7,17,31,.82);backdrop-filter:blur(6px);
+  align-items:center;justify-content:center;
+}
+#loginModalBackdrop.open{display:flex;}
+.lm-box{
+  background:#0d2040;border:1px solid rgba(0,180,166,.25);
+  border-radius:20px;padding:38px 36px 32px;width:380px;max-width:92vw;
+  box-shadow:0 32px 80px rgba(0,0,0,.6);position:relative;
+  animation:lmIn .3s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes lmIn{from{opacity:0;transform:translateY(-28px) scale(.95)}}
+.lm-close{
+  position:absolute;top:14px;right:16px;background:none;border:none;
+  color:#8899aa;font-size:1.3rem;cursor:pointer;line-height:1;
+  transition:color .15s;
+}
+.lm-close:hover{color:#fff;}
+.lm-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,180,166,.12);border:1px solid rgba(0,180,166,.3);
+  border-radius:30px;padding:5px 14px;font-size:.78rem;
+  color:#00b4a6;font-weight:600;letter-spacing:.04em;margin-bottom:18px;
+}
+.lm-title{font-size:1.3rem;font-weight:700;color:#e8f0fe;margin-bottom:4px;}
+.lm-sub{font-size:.8rem;color:#7a90aa;margin-bottom:24px;}
+.lm-field{margin-bottom:15px;}
+.lm-field label{display:block;font-size:.73rem;font-weight:600;
+  color:#7a90aa;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+.lm-field input{
+  width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;padding:10px 14px;font-size:.9rem;color:#e8f0fe;
+  font-family:inherit;outline:none;transition:border .2s;
+}
+.lm-field input:focus{border-color:#00b4a6;}
+.lm-hint{
+  background:rgba(0,180,166,.07);border:1px solid rgba(0,180,166,.18);
+  border-radius:10px;padding:10px 14px;font-size:.75rem;color:#7fc9c4;
+  margin-bottom:18px;line-height:1.55;
+}
+.lm-hint b{color:#00e5d8;font-weight:700;}
+.lm-err{
+  background:rgba(255,80,80,.1);border:1px solid rgba(255,80,80,.3);
+  border-radius:8px;padding:8px 12px;font-size:.78rem;color:#ff8080;
+  margin-bottom:14px;display:none;
+}
+.lm-err.show{display:block;}
+.lm-btn{
+  width:100%;padding:12px;border:none;border-radius:11px;
+  background:linear-gradient(135deg,#00b4a6,#0077cc);
+  color:#fff;font-size:.95rem;font-weight:700;cursor:pointer;
+  letter-spacing:.03em;transition:opacity .2s,transform .1s;
+}
+.lm-btn:hover{opacity:.92;transform:translateY(-1px);}
+.lm-btn:active{transform:translateY(0);}
+.lm-divider{height:1px;background:rgba(255,255,255,.07);margin:18px 0;}
+.lm-roles-strip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.lm-role-chip{
+  flex:1;min-width:70px;padding:7px 6px;border-radius:9px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);color:#8899aa;font-size:.72rem;font-weight:600;
+  cursor:pointer;text-align:center;transition:all .15s;
+}
+.lm-role-chip:hover{border-color:#00b4a6;color:#00e5d8;}
+.lm-role-chip.active{background:rgba(0,180,166,.15);border-color:#00b4a6;color:#00e5d8;}
+</style>
+
+<div id="loginModalBackdrop" onclick="lmBackdropClick(event)">
+  <div class="lm-box" id="loginModalBox">
+    <button class="lm-close" onclick="closeLoginModal()">✕</button>
+
+    <!-- Role switcher chips -->
+    <div class="lm-roles-strip">
+      <div class="lm-role-chip" id="chip-admin"    onclick="openLoginModal('admin')">🏥 Admin</div>
+      <div class="lm-role-chip" id="chip-doctor"   onclick="openLoginModal('doctor')">👨‍⚕️ Doctor</div>
+      <div class="lm-role-chip" id="chip-staff"    onclick="openLoginModal('staff')">🧑‍⚕️ Staff</div>
+      <div class="lm-role-chip" id="chip-patient"  onclick="openLoginModal('patient')">🧑‍🤝‍🧑 Patient</div>
+    </div>
+
+    <div class="lm-badge" id="lmBadge">🏥 Admin Portal</div>
+    <div class="lm-title" id="lmTitle">Admin Login</div>
+    <div class="lm-sub"  id="lmSub">Sign in to access the administration dashboard</div>
+
+    <div class="lm-hint" id="lmHint"></div>
+
+    <div class="lm-field">
+      <label>Username / ID</label>
+      <input type="text" id="lmUser" placeholder="Enter username" autocomplete="username" onkeydown="lmKeydown(event)"/>
+    </div>
+    <div class="lm-field">
+      <label>Password</label>
+      <input type="password" id="lmPass" placeholder="Enter password" autocomplete="current-password" onkeydown="lmKeydown(event)"/>
+    </div>
+
+    <div class="lm-err" id="lmErr">❌ Invalid credentials. Please try again.</div>
+
+    <button class="lm-btn" onclick="doLogin()">Sign In →</button>
+  </div>
+</div>
+
+<script>
+// ═══ CREDENTIAL DATABASE ═══
+const HMS_DB = {
+  admin: [
+    {username:'admin',    password:'admin123',  name:'Dr. Arora',        role:'Administrator',  initials:'DA'},
+    {username:'madhuri',  password:'hms2026',   name:'Madhuri Admin',    role:'Super Admin',    initials:'MA'},
+  ],
+  doctor: [
+    {username:'drmetha',  password:'doc123',    name:'Dr. Rajan Mehta',  role:'Cardiologist',   initials:'RM'},
+    {username:'drpriya',  password:'neuro456',  name:'Dr. Priya Sharma', role:'Neurologist',    initials:'PS'},
+    {username:'dranil',   password:'ortho789',  name:'Dr. Anil Verma',   role:'Orthopedics',    initials:'AV'},
+    {username:'drkavya',  password:'pedia321',  name:'Dr. Kavya Nair',   role:'Pediatrician',   initials:'KN'},
+    {username:'drsuresh', password:'onco654',   name:'Dr. Suresh Rao',   role:'Oncologist',     initials:'SR'},
+    {username:'drdeep',   password:'gyno987',   name:'Dr. Deepa Iyer',   role:'Gynecologist',   initials:'DI'},
+  ],
+  staff: [
+    {username:'nurse01',  password:'staff111',  name:'Meena Joseph',     role:'Head Nurse',     initials:'MJ'},
+    {username:'recept01', password:'staff222',  name:'Rohit Sharma',     role:'Receptionist',   initials:'RS'},
+    {username:'pharma01', password:'staff333',  name:'Sunita Pillai',    role:'Pharmacist',     initials:'SP'},
+    {username:'lab01',    password:'staff444',  name:'Arjun Das',        role:'Lab Technician', initials:'AD'},
+  ],
+  patient: [
+    {username:'P-0042',   password:'pat0042',   name:'Ramesh Kumar',     role:'Patient',        initials:'RK'},
+    {username:'P-0077',   password:'pat0077',   name:'Anita Desai',      role:'Patient',        initials:'AD'},
+    {username:'P-0118',   password:'pat0118',   name:'Mohan Lal',        role:'Patient',        initials:'ML'},
+    {username:'P-0154',   password:'pat0154',   name:'Sunita Patel',     role:'Patient',        initials:'SP'},
+    {username:'P-0201',   password:'pat0201',   name:'Vikram Singh',     role:'Patient',        initials:'VS'},
+  ]
+};
+
+// Role display config
+const ROLE_META = {
+  admin:   {badge:'🏥 Admin Portal',    title:'Admin Login',    sub:'Sign in to access the administration dashboard',  color:'#00b4a6'},
+  doctor:  {badge:'👨‍⚕️ Doctor Portal',  title:'Doctor Login',   sub:'Access your patient records and appointments',     color:'#4f9cf0'},
+  staff:   {badge:'🧑‍⚕️ Staff Portal',   title:'Staff Login',    sub:'Access ward management and staff tools',           color:'#f0a44f'},
+  patient: {badge:'🧑‍🤝‍🧑 Patient Portal',title:'Patient Login',  sub:'View your records, reports and appointments',       color:'#a44ff0'},
+};
+
+// Hint messages (show demo credentials)
+const ROLE_HINTS = {
+  admin:   '<b>Demo:</b> admin / admin123 &nbsp;|&nbsp; madhuri / hms2026',
+  doctor:  '<b>Demo:</b> drmetha / doc123 &nbsp;|&nbsp; drpriya / neuro456',
+  staff:   '<b>Demo:</b> nurse01 / staff111 &nbsp;|&nbsp; recept01 / staff222',
+  patient: '<b>Demo:</b> P-0042 / pat0042 &nbsp;|&nbsp; P-0077 / pat0077',
+};
+
+let _currentRole = 'admin';
+
+function openLoginModal(role){
+  _currentRole = role || 'admin';
+  const meta = ROLE_META[_currentRole];
+
+  // Update chips
+  ['admin','doctor','staff','patient'].forEach(r=>{
+    document.getElementById('chip-'+r).classList.toggle('active', r===_currentRole);
+  });
+
+  document.getElementById('lmBadge').textContent  = meta.badge;
+  document.getElementById('lmTitle').textContent  = meta.title;
+  document.getElementById('lmSub').textContent    = meta.sub;
+  document.getElementById('lmHint').innerHTML     = ROLE_HINTS[_currentRole];
+  document.getElementById('lmErr').classList.remove('show');
+  document.getElementById('lmUser').value = '';
+  document.getElementById('lmPass').value = '';
+
+  document.getElementById('loginModalBackdrop').classList.add('open');
+  document.getElementById('hpLoginsMenu').classList.remove('open');
+
+  setTimeout(()=> document.getElementById('lmUser').focus(), 120);
+}
+
+function closeLoginModal(){
+  document.getElementById('loginModalBackdrop').classList.remove('open');
+}
+
+function lmBackdropClick(e){
+  if(e.target === document.getElementById('loginModalBackdrop')) closeLoginModal();
+}
+
+function lmKeydown(e){
+  if(e.key==='Enter') doLogin();
+}
+
+function doLogin(){
+  const user = document.getElementById('lmUser').value.trim();
+  const pass = document.getElementById('lmPass').value;
+  const db   = HMS_DB[_currentRole] || [];
+
+  const match = db.find(u => u.username === user && u.password === pass);
+
+  if(!match){
+    document.getElementById('lmErr').classList.add('show');
+    document.getElementById('lmPass').value='';
+    document.getElementById('lmPass').focus();
+    return;
+  }
+
+  // ✅ Credentials valid — update sidebar user info and enter dashboard
+  const sbAv   = document.querySelector('.sb-av');
+  const sbName = document.querySelector('.sb-uname');
+  const sbRole = document.querySelector('.sb-urole');
+
+  if(sbAv)   sbAv.textContent   = match.initials;
+  if(sbName) sbName.textContent = match.name;
+  if(sbRole) sbRole.textContent = match.role;
+
+  // Role-based nav visibility
+  applyRoleNav(_currentRole);
+
+  closeLoginModal();
+  document.getElementById('homePage').classList.add('hidden');
+
+  // Show welcome toast
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#00b4a6,#0077cc);color:#fff;border-radius:14px;padding:14px 22px;font-size:.9rem;font-weight:600;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:hpToastIn .4s ease both';
+  t.innerHTML='✅ Welcome, <b>'+match.name+'</b>! Logged in as '+match.role+'.';
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),4000);
+}
+
+// Show/hide sidebar nav items based on role
+function applyRoleNav(role){
+  // nav items: overview, patients, doctors, emr, pharmacy, lab, billing
+  const navMap = {
+    admin:   ['overview','patients','doctors','emr','pharmacy','lab','billing'],
+    doctor:  ['overview','patients','emr','lab'],
+    staff:   ['overview','patients','pharmacy','lab','billing'],
+    patient: ['overview','emr','billing'],
+  };
+  const allowed = navMap[role] || navMap.admin;
+
+  // identify nav items by their onclick attribute text
+  document.querySelectorAll('.ni').forEach(ni=>{
+    const onclick = ni.getAttribute('onclick') || '';
+    const match = onclick.match(/nav\('(\w+)'/);
+    if(match){
+      const pg = match[1];
+      ni.style.display = allowed.includes(pg) ? '' : 'none';
+    }
+  });
+
+  // navigate to overview
+  const overviewNi = document.querySelector('.ni[onclick*="overview"]');
+  if(overviewNi) overviewNi.click();
+}
+</script>
+
+</body>
+</html>
